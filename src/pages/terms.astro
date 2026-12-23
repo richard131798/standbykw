@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = String((SITE as any).lastUpdated || `${SITE.year}-12-23`);
+const hasAffiliateDisclosure =
+  SITE.monetization === 'affiliate' ||
+  SITE.monetization === 'hybrid' ||
+  !['ads', 'leadgen'].includes(String(SITE.monetization));
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: `${SITE.url}/terms/` },
+  ],
+};
+---
+<BaseLayout
+  title={`Terms of Service | ${SITE.name}`}
+  description={`Terms of Service for ${SITE.name}: 100% free browser-local calculator usage, affiliate & advertising disclosure, disclaimers, and limitation of liability.`}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="border-b pb-6 space-y-2" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">Legal &amp; Commercial Disclosure</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">Terms of Service</h1>
+      <p class="text-xs">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">1. Acceptance of Terms</h2>
+      <p>
+        By accessing or using {SITE.name} (<strong style="color:var(--ink)">{SITE.domain}</strong>), you agree to be bound by these Terms of Service together with our{' '}
+        <a href="/privacy/" class="font-semibold underline" style="color:var(--accent)">Privacy Policy</a> and{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--accent)">Data Handling Policy</a>. If you do not agree to these terms, you must discontinue use of the site immediately.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">2. Free Browser-Local Utility &amp; License Grant</h2>
+      <p>
+        {SITE.name} provides <strong style="color:var(--ink)">100% free, browser-local calculators, reference datasets, and technical guides</strong> with zero account registration, zero subscriptions, and zero payment collection. All core calculations, exports, and CSV/JSON downloads run directly on your device.
+      </p>
+      <p>
+        You are granted a free, non-exclusive license to use {SITE.name} and copy, print, or export sizing and calculation summaries for personal, educational, or internal business use. You may not mass-scrape, clone, or republish {SITE.name} source code, compiled datasets, or layouts as a competing commercial product without written permission.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">3. Free Access, Affiliate &amp; Advertising Disclosure</h2>
+      <p>
+        {SITE.name} is reader-supported and charges nothing for access. To fund hosting and ongoing specification verification, {SITE.name} may include tracked affiliate links (routed via <code class="font-mono">/api/go</code> with <code class="font-mono">rel="sponsored nofollow noopener"</code>) and optional contextual display advertisements.
+      </p>
+      {hasAffiliateDisclosure && (
+        <p class="rounded-lg border p-3.5 font-medium" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          As an Amazon Associate I earn from qualifying purchases.
+        </p>
+      )}
+      <p>
+        Clicking an outbound partner link costs you nothing extra and never influences our formulas, comparison criteria, or documented trade-offs. See our{' '}
+        <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--accent)">Editorial Policy</a> for our commercial firewall standards.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">4. Third-Party Retailers &amp; External Websites</h2>
+      <p>
+        {SITE.name} does not sell physical products directly, does not maintain user accounts, and does not process customer orders or billing. Any product purchase, shipping arrangement, return, or warranty claim completed on a third-party retailer or partner website is governed exclusively by that vendor&apos;s own terms and policies.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">5. Acceptable Use &amp; Service Integrity</h2>
+      <p>You agree not to use {SITE.name} to:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Send automated abusive traffic, denial-of-service floods, or unauthorized scraping requests to our static pages or edge endpoints.</li>
+        <li>Attempt unauthorized access to administrative routes, security controls, or hosting infrastructure.</li>
+        <li>Misrepresent browser-calculated estimates as stamped, certified legal, medical, financial, or licensed engineering sign-off.</li>
+      </ul>
+      <p>
+        We may rate-limit or block automated traffic that degrades service availability for other readers. If you believe an automated filter restricted legitimate access in error, email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        <strong style="color:var(--ink)">Informational Engineering &amp; Utility Disclaimer:</strong> {SITE.name} provides deterministic estimation tools and general technical reference resources for planning and educational verification only. Outputs do not replace formal licensed engineering, electrical, mechanical, legal, tax, or regulatory inspections. You remain solely responsible for verifying all results against manufacturer datasheets and applicable local codes before acting on them.
+      </p>
+      <p>
+        <strong style="color:var(--ink)">&quot;AS IS&quot; Disclaimer:</strong> To the maximum extent permitted by law, {SITE.name} is provided <strong style="color:var(--ink)">&quot;AS IS&quot; and &quot;AS AVAILABLE&quot;</strong> without warranties of any kind, express or implied, including implied warranties of merchantability, fitness for a particular purpose, non-infringement, or uninterrupted availability.
+      </p>
+      <p>
+        <strong style="color:var(--ink)">Limitation of Liability:</strong> To the fullest extent permitted by applicable law, neither {SITE.name} nor its operators or contributors shall be liable for any indirect, incidental, special, consequential, or punitive damages (including equipment mis-sizing, rework costs, downtime, or business interruption). Because {SITE.name} is provided entirely free of charge, our total aggregate liability for any claim arising out of or relating to these Terms shall not exceed $10.00 USD.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">7. Intellectual Property, Updates &amp; Contact</h2>
+      <p>
+        All site software, diagrams, and original documentation remain the property of {SITE.name}; you retain full ownership of any inputs you enter locally in your browser. We may update these Terms periodically, with changes reflected by the effective date above. For legal inquiries or specification corrections, contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> or visit our{' '}
+        <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact page</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

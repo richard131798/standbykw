@@ -1,0 +1,263 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { calculateTransferSwitchSpec } from '../lib/sizing-engine';
+
+const defaultAts = calculateTransferSwitchSpec({
+  servicePanelAmps: 200,
+  generatorKw: 19.5,
+  wholeHouse: true,
+  managed240VLoadsKw: 22.0,
+  baseEssentialKw: 4.0,
+});
+
+const feederTable = [
+  { genClass: '10kW–12.5kW', maxAmps: '41.7–52.1A', breaker: '50A–60A', cuAwg: '6 AWG Copper', alAwg: '4 AWG Aluminum', ats: '100A 16-Circuit ATS' },
+  { genClass: '14kW–16kW', maxAmps: '58.3–66.7A', breaker: '60A–70A', cuAwg: '6–4 AWG Copper', alAwg: '4–3 AWG Aluminum', ats: '100A or 200A SE-ATS' },
+  { genClass: '18kW–20kW', maxAmps: '75.0–83.3A', breaker: '90A–100A', cuAwg: '3 AWG Copper', alAwg: '1 AWG Aluminum', ats: '200A SE-ATS' },
+  { genClass: '22kW–24kW', maxAmps: '91.7–100.0A', breaker: '100A', cuAwg: '3 AWG Copper', alAwg: '1 AWG Aluminum', ats: '200A SE-ATS' },
+  { genClass: '26kW Air-Cooled', maxAmps: '108.3A LP / 93.8–100A NG', breaker: '110A–125A', cuAwg: '2–1 AWG Copper', alAwg: '1/0–2/0 Aluminum', ats: '200A SE-ATS' },
+  { genClass: '30kW Liquid-Cooled', maxAmps: '125.0A LP / 112.5A NG', breaker: '125A–150A', cuAwg: '1–1/0 AWG Copper', alAwg: '2/0–3/0 Aluminum', ats: '200A SE-ATS' },
+];
+
+const faqs = [
+  {
+    question: 'Why do I need a 200A Automatic Transfer Switch for a 22kW generator that only outputs 91.7A?',
+    answer: 'Because a whole-house Service-Entrance Rated ATS sits directly between your utility meter and your 200A main electrical panel. During normal grid power, the transfer switch carries the full 200A utility service current — so its contactors and busbars must match your 200A service rating, even though the generator feeder side only uses a 100A breaker.',
+  },
+  {
+    question: 'What does NEC 702.4(B)(2) require for whole-house automatic transfer switches?',
+    answer: 'NEC Article 702.4(B)(2) requires that any automatically transferred standby system either (a) be sized to carry 100% of the calculated connected load simultaneously, or (b) use automatic load-management equipment (such as Generac SMM modules, Kohler RXT load relays, or Briggs Symphony II) to shed heavy 240V loads when demand approaches generator capacity.',
+  },
+  {
+    question: 'How do you wire a standby generator on a 400-amp (Class 320) residential service?',
+    answer: 'Most 400A residential homes split into two 200A main panels right after the meter. You either install Dual 200A Service-Entrance Rated ATS units (one per panel) with load-shedding relays coordinated across both panels, or place one 200A ATS on the primary panel containing HVAC and essentials while leaving the second 200A panel (pool, shop, EV chargers) unbacked.',
+  },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'StandbyKW Transfer Switch (ATS) & Load-Shedding Calculator',
+  description: 'Size 100A vs. 200A Service-Entrance Automatic Transfer Switches, generator feeder wire AWG, and NEC 702.4(B)(2) Smart Load-Shedding Modules.',
+  url: `${SITE.url}/transfer-switch-sizing/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Transfer Switch Sizing Calculator', item: `${SITE.url}/transfer-switch-sizing/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title="Transfer Switch (ATS) & Load-Shedding Calculator"
+  description="Size 100A vs. 200A Automatic Transfer Switches, NEC Table 310.16 feeder wire AWG, and NEC 702.4(B)(2) smart load-shedding modules."
+  jsonLd={[appLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-8 space-y-6">
+    <div class="space-y-2 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">NEC 702.4(B)(2) · 100A vs 200A SE-ATS · Smart Load Shedding</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Automatic Transfer Switch (ATS) &amp; Load-Shedding Sizing Calculator
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Code Rule:</strong> For whole-house backup on a 200A utility service, always use a <strong>200A Service-Entrance Rated ATS</strong>. Whenever connected house loads exceed effective generator kW, NEC 702.4(B)(2)(b) requires automatic load-shedding modules (SMM / HVAC relays) so the generator never trips under peak outage demand.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-6 ui-card p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Utility Service Panel</span>
+            <select id="ats-panel" class="w-full rounded border px-2.5 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="100">100A Main Panel</option>
+              <option value="150">150A Main Panel</option>
+              <option value="200" selected>200A Main Panel</option>
+              <option value="400">400A Split (2×200A)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">ATS Topology</span>
+            <select id="ats-scope" class="w-full rounded border px-2.5 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="whole" selected>Whole-House SE-ATS</option>
+              <option value="essential">16-Circuit Essential Subpanel</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Effective Generator kW</span>
+            <input id="ats-genkw" type="number" min="8" max="48" step="0.5" value="19.5" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Total 240V Heavy Loads (kW)</span>
+            <input id="ats-managed" type="number" min="0" max="50" step="0.5" value="22.0" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Base 120V Lighting / Fridge / Furnace Load (kW)</span>
+          <input id="ats-base" type="number" min="1.5" max="12" step="0.5" value="4.0" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+        </label>
+      </div>
+
+      <div class="lg:col-span-6 ui-card p-5 space-y-4">
+        <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase" style="color:var(--accent)">ATS &amp; Feeder Specification</span>
+          <span id="ats-rating-badge" class="spec-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold">{defaultAts.atsAmpRating}A ATS</span>
+        </div>
+
+        <div>
+          <div id="ats-arch" class="font-display text-lg font-extrabold" style="color:var(--ink)">{defaultAts.atsArchitecture}</div>
+          <p id="ats-amps-line" class="font-mono text-xs mt-1" style="color:var(--muted)">
+            Generator output: {defaultAts.generatorMaxAmps240V}A @ 240V · Feeder Breaker: {defaultAts.feederBreakerAmps}A
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="rounded border p-3" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Feeder Wire (75°C)</div>
+            <div id="ats-wire" class="mt-0.5 font-mono font-bold" style="color:var(--ink)">{defaultAts.copperFeederAwg}</div>
+          </div>
+          <div class="rounded border p-3" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Smart Load-Shed Modules</div>
+            <div id="ats-smm" class="mt-0.5 font-mono text-base font-extrabold" style="color:var(--accent)">{defaultAts.loadShedModulesRequired} SMM Module(s)</div>
+          </div>
+        </div>
+
+        <p id="ats-note" class="rounded border px-3 py-2.5 text-xs leading-relaxed" style="background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, transparent);color:var(--ink)">
+          {defaultAts.complianceNote}
+        </p>
+      </div>
+    </div>
+
+    <!-- NEC Table 310.16 Feeder & ATS Quick Reference -->
+    <section class="space-y-3 pt-2">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Standby Generator Feeder Wire, Breaker &amp; ATS Sizing Reference (NEC 310.16)</h2>
+      <p class="text-sm" style="color:var(--muted)">
+        Feeder conductor sizes below follow 2026 NEC Table 310.16 assuming standard 75°C THHN/XHHW insulation in conduit for runs under 50 ft (runs of 75 ft to 100 ft require upsizing one AWG step to keep voltage drop under 3%). Notice how stepping from a 24kW unit (100A breaker, 3 AWG copper) to a 26kW unit on propane (108.3A, 125A breaker) requires jumping to 2 AWG or 1 AWG copper conductors, adding $350–$600 in wire and conduit labor. Individual 50A Smart Load-Shedding Modules (SMM) run $180–$260 per circuit and protect your panel for 10+ years of storm seasons.
+      </p>
+      <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Generator Class</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">240V Max Amps</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">MLCB Breaker</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Copper (75°C)</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Aluminum (75°C)</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Typical ATS</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {feederTable.map((row) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+                <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">{row.genClass}</td>
+                <td class="px-3 py-2">{row.maxAmps}</td>
+                <td class="px-3 py-2 font-bold" style="color:var(--accent)">{row.breaker}</td>
+                <td class="px-3 py-2">{row.cuAwg}</td>
+                <td class="px-3 py-2">{row.alAwg}</td>
+                <td class="px-3 py-2 font-sans" style="color:var(--muted)">{row.ats}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-xs space-y-1" style="color:var(--muted)">
+        <li><strong style="color:var(--ink)">200A SE-ATS Bundled Models:</strong> Save $650–$900 on switch hardware with factory bundles like <a href="/api/go?p=generac-guardian-22kw-7043" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Generac 22kW (7043)</a>, <a href="/api/go?p=generac-guardian-18kw-7228" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Generac 18kW (7228)</a>, <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Kohler 26RCA RXT Bundle</a>, and <a href="/api/go?p=briggs-powerprotect-26kw" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Briggs 26kW Symphony II</a>.</li>
+        <li><strong style="color:var(--ink)">Neutral/Ground Bonding:</strong> When a 200A Service-Entrance ATS becomes your new first means of disconnect, the main bonding jumper moves into the ATS and the existing 200A panel converts to a 4-wire subpanel (separate neutral and ground bars).</li>
+        <li><strong style="color:var(--ink)">Priority Shedding Order:</strong> Wire EV chargers and electric dryers as lowest priority (shed first), electric water heaters second, and primary central AC highest priority so comfort loads stay uninterrupted.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3 pt-2" id="faq">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Transfer Switch &amp; NEC 702 FAQ</h2>
+      <div class="space-y-2.5 text-sm">
+        {faqs.map((faq) => (
+          <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+            <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+            <p class="mt-2" style="color:var(--muted)">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="Run full whole-house sizing & fuel checks"
+    pillar={{ title: 'Whole-House Standby kW Calculator', href: '/' }}
+    relatedTools={[
+      { title: '18-Model Standby Generator Spec Chart', href: '/chart/', desc: 'See which models include a 200A SE-ATS vs. sold-separately switches.' },
+      { title: 'Generator Fuel Consumption Calculator', href: '/generator-fuel-consumption/', desc: 'Check NG CFH meter capacity and propane tank outage days.' },
+      { title: 'AC LRA Surge & Soft-Starter Calculator', href: '/ac-lra-surge-calculator/', desc: 'Calculate HVAC locked-rotor surge and soft-starter savings.' },
+    ]}
+    relatedGuides={[
+      { title: 'What Size Generator for a 3,000 Sq Ft House?', href: '/guides/what-size-generator-for-3000-sq-ft-house/', desc: 'Complete 200A SE-ATS and load-shedding module layout for 3,000 sq ft homes.' },
+      { title: 'Generac 22kW vs. 26kW Whole-House Generator', href: '/guides/generac-22kw-vs-26kw-whole-house-generator/', desc: '100A vs. 125A feeder wire differences and ATS compatibility.' },
+    ]}
+  />
+
+  <script>
+    import { calculateTransferSwitchSpec } from '../lib/sizing-engine';
+
+    const $ = (id: string) => document.getElementById(id);
+    const panelEl = $('ats-panel') as HTMLSelectElement;
+    const scopeEl = $('ats-scope') as HTMLSelectElement;
+    const genKwEl = $('ats-genkw') as HTMLInputElement;
+    const managedEl = $('ats-managed') as HTMLInputElement;
+    const baseEl = $('ats-base') as HTMLInputElement;
+
+    function recalc() {
+      const r = calculateTransferSwitchSpec({
+        servicePanelAmps: (Number(panelEl.value) as 100 | 150 | 200 | 400) || 200,
+        generatorKw: Number(genKwEl.value) || 19.5,
+        wholeHouse: scopeEl.value === 'whole',
+        managed240VLoadsKw: Number(managedEl.value) || 22.0,
+        baseEssentialKw: Number(baseEl.value) || 4.0,
+      });
+      const set = (id: string, v: string) => { const el = $(id); if (el) el.textContent = v; };
+      set('ats-rating-badge', `${r.atsAmpRating}A ATS`);
+      set('ats-arch', r.atsArchitecture);
+      set('ats-amps-line', `Generator output: ${r.generatorMaxAmps240V}A @ 240V · Feeder Breaker: ${r.feederBreakerAmps}A`);
+      set('ats-wire', r.copperFeederAwg);
+      set('ats-smm', `${r.loadShedModulesRequired} SMM Module(s)`);
+      set('ats-note', r.complianceNote);
+    }
+
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('kw')) genKwEl.value = sp.get('kw')!;
+      if (sp.get('panel') && ['100', '150', '200', '400'].includes(sp.get('panel')!)) panelEl.value = sp.get('panel')!;
+      if (sp.get('managed')) managedEl.value = sp.get('managed')!;
+    } catch {}
+
+    [panelEl, scopeEl, genKwEl, managedEl, baseEl].forEach((el) => {
+      el?.addEventListener('input', recalc);
+      el?.addEventListener('change', recalc);
+    });
+    recalc();
+  </script>
+</BaseLayout>

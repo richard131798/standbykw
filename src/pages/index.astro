@@ -1,0 +1,734 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLandingGuide from '../components/ToolLandingGuide.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { buildHomeJsonLd } from '../lib/home-schema';
+import { AC_TONNAGE_TABLE, DERATING_MATRIX_ROWS, calculateGeneratorSize } from '../lib/sizing-engine';
+import { GENERATOR_MODELS, matchModelsForStandby } from '../lib/models-data';
+
+const hreflangLinks = [
+  { lang: 'en', href: `${SITE.url}/` },
+  { lang: 'de', href: `${SITE.url}/de/` },
+  { lang: 'fr', href: `${SITE.url}/fr/` },
+  { lang: 'ja', href: `${SITE.url}/ja/` },
+  { lang: 'x-default', href: `${SITE.url}/` },
+];
+
+// Default initial SSR state: 2,500 sq ft + 3.5-Ton AC + Well Pump on Natural Gas (200A Whole-House)
+const defaultRes = calculateGeneratorSize({
+  homeSqFt: 2500,
+  fuel: 'ng',
+  acTons: 3.5,
+  hasWellPump: true,
+  wholeHouseCoverage: true,
+  servicePanelAmps: 200,
+});
+const defaultMatches = matchModelsForStandby(defaultRes.requiredSiteFuelKw, 'ng').models;
+
+const homeFaqs = [
+  {
+    question: 'What size whole-house standby generator do I need for a 2,500 to 3,000 sq ft house?',
+    answer: 'A typical 2,500 to 3,000 sq ft gas-heated home with a 3.5-ton or 4-ton central AC (92–109 LRA) and standard household loads needs a 22kW to 26kW air-cooled standby generator on Natural Gas (delivering 19.5kW to 24.0kW after NG derating). Adding an electric range, electric dryer, or a 5-ton AC without a soft starter pushes whole-house demand to 26kW with load-shedding modules or a 30kW liquid-cooled unit.',
+  },
+  {
+    question: 'Why does a 22kW or 26kW standby generator lose power on Natural Gas vs. Propane?',
+    answer: 'Natural Gas has roughly 1,000 BTU per cubic foot compared to 2,500 BTU per cubic foot for Liquid Propane vapor, reducing volumetric energy density inside an air-cooled V-twin cylinder. On Natural Gas, a 22kW LP generator typically derates by 11.4% to 19.5kW, a Generac 26kW derates 13.5% to 22.5kW, and a Kohler 26RCA or Briggs 26kW derates 7.7% to 24.0kW.',
+  },
+  {
+    question: 'How does an AC soft starter reduce the standby generator kW I need?',
+    answer: 'A 5-ton central AC with 134 Locked Rotor Amps (LRA) pulls 32.2 kVA of inrush at 240V (20.9 kW effective generator starting load at 0.65 factor). An electronic soft starter trims starting inrush to roughly 35% of nameplate LRA (11.3 kW effective load), saving 9.6 kW of surge headroom and letting many 22kW–24kW air-cooled units start a 4-ton or 5-ton condenser without dimming lights or tripping.',
+  },
+  {
+    question: 'How long will a 500-gallon propane tank run a 22kW standby generator?',
+    answer: 'Because ASME propane tanks are filled to 80% maximum for vapor expansion, a 500-gallon tank holds 400 usable gallons. At 50% average outage load (11 kW), a 22kW standby generator burns about 2.50 gallons per hour, providing roughly 160 hours (6.7 days) of continuous backup before refueling. Running near 100% load cuts runtime to roughly 108 hours (4.5 days).',
+  },
+  {
+    question: 'Do I need a 100A or 200A Automatic Transfer Switch (ATS) under NEC 702?',
+    answer: 'Match the Service-Entrance Rated ATS to your main utility breaker for whole-house coverage: a 200A main panel requires a 200A SE-ATS even if the generator output breaker is 90A or 100A. If you only back up 12–16 selected essential circuits through a separate subpanel, a 100A load-center ATS is compliant under NEC Article 702.4(B)(2).',
+  },
+];
+---
+
+<BaseLayout
+  title="StandbyKW — Whole-House Standby Generator kW & NEC 702 Calculator"
+  description="Calculate whole-house standby generator kW using NEC 702 running loads, AC LRA starting surge, natural gas vs. propane derating, and 200A transfer switch specs."
+  hreflangLinks={hreflangLinks}
+  jsonLd={buildHomeJsonLd()}
+>
+  <!-- First-Fold Industrial Precision Calculator Workspace -->
+  <section class="bg-grid-industrial border-b" style="border-color:var(--border)" data-track-sec="kw-calculator">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-5 pb-7 space-y-4">
+      <!-- Compact Hero Strip + 4 One-Click Presets -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider">
+            <span class="spec-badge rounded px-2 py-0.5">NEC Article 702</span>
+            <span class="slate-badge rounded px-2 py-0.5">18 Verified Models · 2026</span>
+            <span style="color:var(--muted)">100% Browser-Local · Zero Signup</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+            Whole-House Standby Generator kW Sizing Calculator
+          </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label="One-click home presets">
+          <span class="font-mono font-bold uppercase mr-1" style="color:var(--muted)">Presets:</span>
+          <button type="button" data-preset="essential-1800" class="preset-btn spring-press rounded border px-2.5 py-1 font-semibold cursor-pointer" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            1. Essential 1,800 sq ft
+          </button>
+          <button type="button" data-preset="mid-2500" class="preset-btn spring-press rounded border px-2.5 py-1 font-semibold cursor-pointer" style="background:var(--accent-soft);border-color:var(--accent);color:var(--accent)">
+            2. 2,500 sq ft + 3.5T AC + Well
+          </button>
+          <button type="button" data-preset="large-3200" class="preset-btn spring-press rounded border px-2.5 py-1 font-semibold cursor-pointer" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            3. 3,200 sq ft + 5T + Dual HVAC
+          </button>
+          <button type="button" data-preset="electric-2800" class="preset-btn spring-press rounded border px-2.5 py-1 font-semibold cursor-pointer" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+            4. All-Electric 2,800 sq ft
+          </button>
+        </div>
+      </div>
+
+      <!-- Main 12-Col Instrument Console -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- LEFT 7 COLS: Load & Site Inputs -->
+        <div class="lg:col-span-7 ui-card p-4 sm:p-5 space-y-4">
+          <!-- Row 1: Home Size, Fuel, Panel, Coverage -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <label class="block space-y-1">
+              <span class="font-mono font-bold uppercase text-[10px]" style="color:var(--muted)">Home Area (sq ft)</span>
+              <input id="in-sqft" name="homeSqFt" type="number" min="600" max="10000" step="100" value="2500" class="w-full rounded border px-2.5 py-1.5 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+            </label>
+            <label class="block space-y-1">
+              <span class="font-mono font-bold uppercase text-[10px]" style="color:var(--muted)">Fuel Source</span>
+              <select id="in-fuel" name="fuel" class="w-full rounded border px-2 py-1.5 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+                <option value="ng" selected>Natural Gas (NG)</option>
+                <option value="lp">Liquid Propane (LP)</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="font-mono font-bold uppercase text-[10px]" style="color:var(--muted)">Main Service</span>
+              <select id="in-panel" name="servicePanelAmps" class="w-full rounded border px-2 py-1.5 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+                <option value="100">100A Panel</option>
+                <option value="150">150A Panel</option>
+                <option value="200" selected>200A Panel</option>
+                <option value="400">400A Split Panel</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="font-mono font-bold uppercase text-[10px]" style="color:var(--muted)">Backup Scope</span>
+              <select id="in-scope" name="wholeHouseCoverage" class="w-full rounded border px-2 py-1.5 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+                <option value="whole" selected>Whole-House ATS</option>
+                <option value="essential">Essential Circuits</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Row 2: Central AC Motor Surge & Soft Starter -->
+          <div class="rounded border p-3 space-y-3" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">Central AC Starting Surge (Largest Motor)</span>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer" style="color:var(--accent)">
+                <input id="in-soft" name="softStarter" type="checkbox" class="h-4 w-4 accent-[#C2410C]" />
+                <span>AC Soft Starter Installed (-46% Start kW)</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <label class="block space-y-1">
+                <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Primary Central AC</span>
+                <select id="in-ac1" name="acTons" class="w-full rounded border px-2 py-1.5 font-mono font-bold" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+                  {AC_TONNAGE_TABLE.map((a) => (
+                    <option value={a.tons} selected={a.tons === 3.5}>{a.label} ({a.typicalLra} LRA)</option>
+                  ))}
+                </select>
+              </label>
+              <label class="block space-y-1">
+                <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Custom LRA (Optional)</span>
+                <input id="in-lra" name="customAcLra" type="number" min="0" max="220" step="1" placeholder="Auto (92 LRA)" class="w-full rounded border px-2.5 py-1.5 font-mono font-bold tabular-nums" style="background:var(--surface);border-color:var(--border);color:var(--ink)" />
+              </label>
+              <label class="block space-y-1">
+                <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">2nd AC Zone (Staggered)</span>
+                <select id="in-ac2" name="secondAcTons" class="w-full rounded border px-2 py-1.5 font-mono font-bold" style="background:var(--surface);border-color:var(--border);color:var(--ink)">
+                  <option value="0" selected>None</option>
+                  <option value="2">2.0-Ton (+2.2 kW)</option>
+                  <option value="2.5">2.5-Ton (+2.8 kW)</option>
+                  <option value="3">3.0-Ton (+3.3 kW)</option>
+                  <option value="3.5">3.5-Ton (+3.9 kW)</option>
+                  <option value="4">4.0-Ton (+4.5 kW)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Row 3: Major 240V Appliances & Pumps -->
+          <div class="space-y-2">
+            <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--muted)">Dedicated 240V Loads &amp; Pumps (NEC 702)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <label class="flex items-center gap-2 rounded border px-2.5 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+                <input id="in-well" name="hasWellPump" type="checkbox" checked class="h-4 w-4 accent-[#C2410C]" />
+                <span><strong style="color:var(--ink)">Well Pump</strong> <span class="font-mono text-[10px]" style="color:var(--muted)">1.5kW / 2.5×</span></span>
+              </label>
+              <label class="flex items-center gap-2 rounded border px-2.5 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+                <input id="in-sump" name="hasSumpPump" type="checkbox" class="h-4 w-4 accent-[#C2410C]" />
+                <span><strong style="color:var(--ink)">Sump Pump</strong> <span class="font-mono text-[10px]" style="color:var(--muted)">0.8kW</span></span>
+              </label>
+              <label class="flex items-center gap-2 rounded border px-2.5 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+                <input id="in-wh" name="hasElectricWaterHeater" type="checkbox" class="h-4 w-4 accent-[#C2410C]" />
+                <span><strong style="color:var(--ink)">Elec. Water Htr</strong> <span class="font-mono text-[10px]" style="color:var(--muted)">4.5kW</span></span>
+              </label>
+              <label class="flex items-center gap-2 rounded border px-2.5 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+                <input id="in-dryer" name="hasElectricDryer" type="checkbox" class="h-4 w-4 accent-[#C2410C]" />
+                <span><strong style="color:var(--ink)">Elec. Dryer</strong> <span class="font-mono text-[10px]" style="color:var(--muted)">5.4kW</span></span>
+              </label>
+              <label class="flex items-center gap-2 rounded border px-2.5 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+                <input id="in-range" name="hasElectricRange" type="checkbox" class="h-4 w-4 accent-[#C2410C]" />
+                <span><strong style="color:var(--ink)">Elec. Range</strong> <span class="font-mono text-[10px]" style="color:var(--muted)">4.0kW avg</span></span>
+              </label>
+              <label class="flex items-center gap-2 rounded border px-2.5 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+                <input id="in-hpaux" name="hasHeatPumpAux" type="checkbox" class="h-4 w-4 accent-[#C2410C]" />
+                <span><strong style="color:var(--ink)">Heat Pump Aux</strong> <span class="font-mono text-[10px]" style="color:var(--muted)">10kW</span></span>
+              </label>
+              <label class="flex items-center gap-2 rounded border px-2.5 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+                <input id="in-ev" name="hasEvCharger" type="checkbox" class="h-4 w-4 accent-[#C2410C]" />
+                <span><strong style="color:var(--ink)">EV Charger</strong> <span class="font-mono text-[10px]" style="color:var(--muted)">7.2kW</span></span>
+              </label>
+              <label class="col-span-2 flex items-center justify-between gap-2 rounded border px-2.5 py-1.5" style="background:var(--surface-alt);border-color:var(--border)">
+                <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Extra Load (kW)</span>
+                <input id="in-extra" name="extraContinuousKw" type="number" min="0" max="20" step="0.5" value="0" class="w-20 rounded border px-2 py-0.5 font-mono font-bold text-right tabular-nums" style="background:var(--surface);border-color:var(--border);color:var(--ink)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Row 4: Altitude & Ambient Thermal Derating -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1 border-t" style="border-color:var(--border)">
+            <label class="block space-y-1">
+              <div class="flex justify-between font-mono text-[11px]">
+                <span style="color:var(--muted)">Elevation (-3.5% / 1,000 ft)</span>
+                <strong id="lbl-alt" style="color:var(--ink)">0 ft (0%)</strong>
+              </div>
+              <input id="in-alt" name="altitudeFt" type="range" min="0" max="8000" step="500" value="0" class="w-full accent-[#C2410C] cursor-pointer" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between font-mono text-[11px]">
+                <span style="color:var(--muted)">Peak Ambient Temp (&gt;77°F)</span>
+                <strong id="lbl-temp" style="color:var(--ink)">77°F (0%)</strong>
+              </div>
+              <input id="in-temp" name="ambientTempF" type="range" min="65" max="117" step="2" value="77" class="w-full accent-[#C2410C] cursor-pointer" />
+            </label>
+          </div>
+        </div>
+
+        <!-- RIGHT 5 COLS: Live Industrial Readout + Actions + Warnings -->
+        <div class="lg:col-span-5 ui-card p-4 sm:p-5 space-y-4" style="background:var(--surface)">
+          <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">Recommended Standby Class</span>
+            <span id="out-cooling" class="slate-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold">{defaultRes.coolingRecommendation}</span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-2">
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span id="out-tier" class="font-display text-4xl sm:text-5xl font-extrabold tabular-nums" style="color:var(--ink)">{defaultRes.recommendedTierKw}</span>
+                <span class="font-mono text-lg font-bold" style="color:var(--accent)">kW</span>
+                <span id="out-fuel-badge" class="font-mono text-[11px] font-bold uppercase px-1.5 py-0.5 rounded" style="background:var(--surface-alt);color:var(--muted)">NG Rated</span>
+              </div>
+              <p id="out-req-sub" class="mt-1 font-mono text-xs" style="color:var(--muted)">
+                Required output on NG: <strong style="color:var(--ink)">{defaultRes.requiredSiteFuelKw} kW</strong> ({defaultRes.generatorAmps240V}A @ 240V)
+              </p>
+            </div>
+            <button id="btn-copy-spec" type="button" class="ui-btn-secondary spring-press px-3 py-1.5 font-mono text-[11px] font-bold cursor-pointer shrink-0">
+              Copy Spec Summary
+            </button>
+          </div>
+
+          <!-- 4-Cell Precision Instrumentation Grid -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded border p-2.5" style="background:var(--surface-alt);border-color:var(--border)">
+              <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Continuous Running</div>
+              <div id="out-running" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--ink)">{defaultRes.continuousRunningKw} kW</div>
+            </div>
+            <div class="rounded border p-2.5" style="background:var(--surface-alt);border-color:var(--border)">
+              <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Motor Start Surge</div>
+              <div id="out-surge" class="mt-0.5 font-mono text-sm font-bold tabular-nums" style="color:var(--accent)">+{defaultRes.largestMotorSurgeAdderKw} kW</div>
+            </div>
+            <div class="rounded border p-2.5" style="background:var(--surface-alt);border-color:var(--border)">
+              <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Transfer Switch / SMM</div>
+              <div id="out-ats" class="mt-0.5 font-mono text-xs font-bold" style="color:var(--ink)">{defaultRes.recommendedAtsAmps}A ATS · {defaultRes.loadShedModulesSuggested} SMM</div>
+            </div>
+            <div class="rounded border p-2.5" style="background:var(--surface-alt);border-color:var(--border)">
+              <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">50% Load Fuel Burn</div>
+              <div id="out-fuel" class="mt-0.5 font-mono text-xs font-bold tabular-nums" style="color:var(--ink)">{defaultRes.estimatedHalfLoadNgCfh} CFH NG / {defaultRes.estimatedHalfLoadLpGph} GPH LP</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Warnings Box -->
+          <div id="out-warnings" class="space-y-1.5 text-xs">
+            {defaultRes.warnings.map((w) => (
+              <div class="rounded border px-3 py-2 font-medium" style="background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 40%, transparent);color:var(--ink)">
+                ⚠ {w}
+              </div>
+            ))}
+          </div>
+
+          <!-- Cross-Tool Pass-Through Strip -->
+          <div class="pt-1 border-t space-y-1.5" style="border-color:var(--border)">
+            <div class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Pass Your Specs Into Cluster Tools →</div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-mono font-semibold">
+              <a id="link-fuel" href={`/generator-fuel-consumption/?kw=${defaultRes.recommendedTierKw}&fuel=ng`} class="rounded border px-2.5 py-1 hover:underline" style="background:var(--surface-alt);border-color:var(--border);color:var(--accent)">
+                Fuel &amp; Tank Runtime →
+              </a>
+              <a id="link-lra" href={`/ac-lra-surge-calculator/?lra=${defaultRes.acLraUsed || 92}&base=${defaultRes.continuousRunningKw}&fuel=ng`} class="rounded border px-2.5 py-1 hover:underline" style="background:var(--surface-alt);border-color:var(--border);color:var(--accent)">
+                AC LRA Soft-Starter →
+              </a>
+              <a id="link-ats" href={`/transfer-switch-sizing/?kw=${defaultRes.requiredSiteFuelKw}&panel=200`} class="rounded border px-2.5 py-1 hover:underline" style="background:var(--surface-alt);border-color:var(--border);color:var(--accent)">
+                ATS &amp; Load-Shed →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Above-the-Fold Top-3 Matched Standby Generators (Static SSR + Live JS Sync) -->
+      <div class="space-y-2.5 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display text-base sm:text-lg font-bold" style="color:var(--ink)">
+            Top 3 Matched Standby Generators for Your Load
+          </h2>
+          <a href="/chart/" class="font-mono text-xs font-bold underline" style="color:var(--accent)">
+            Compare All 18 Models (CSV/JSON) →
+          </a>
+        </div>
+        <div id="matched-models-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {defaultMatches.map((m, idx) => (
+            <div class="ui-card p-3.5 flex flex-col justify-between gap-2.5 text-xs">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="spec-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+                    {idx === 0 ? 'BEST FIT' : m.coolingType.toUpperCase()}
+                  </span>
+                  <span class="font-mono font-bold" style="color:var(--ink)">{m.priceRange}</span>
+                </div>
+                <div class="font-display text-sm font-bold" style="color:var(--ink)">{m.brand} {m.model}</div>
+                <div class="font-mono text-[11px]" style="color:var(--muted)">
+                  {m.lpKw}kW LP / <strong style="color:var(--ink)">{m.ngKw}kW NG</strong> · {m.soundDb} dB · {m.atsIncluded}
+                </div>
+                <p class="text-[11px] leading-snug" style="color:var(--muted)">{m.honestTradeoff}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t" style="border-color:var(--border)">
+                <span class="font-mono text-[10px]" style="color:var(--muted)">50%: {m.fuelHalfLoadCfh} CFH / {m.fuelHalfLoadGph} GPH</span>
+                <a
+                  href={`/api/go?p=${m.slug}`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener"
+                  class="ui-btn-primary px-3 py-1 font-mono text-[11px] font-bold"
+                >
+                  Check Price →
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reference NG vs LP & Altitude Derating Table -->
+  <section class="mx-auto max-w-4xl px-4 sm:px-6 pt-8 pb-2 space-y-3" data-track-sec="derating-table">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Natural Gas vs. Propane &amp; 5,000-ft Altitude Derating Table (2026)</h2>
+    <p class="text-sm" style="color:var(--muted)">
+      Standby generators are marketed by their Liquid Propane (LP) rating. Switching to utility Natural Gas (NG) reduces output by <strong>5.6% to 13.5%</strong> on most air-cooled engines, and installing at <strong>5,000 ft elevation</strong> deducts an additional <strong>17.5%</strong> (-3.5% per 1,000 ft). Verify real available kW before ordering:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Generator Class</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">LP Rating</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">NG Rating</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">NG Loss</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">NG @ 5,000 ft</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Typical Home Fit</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono">
+          {DERATING_MATRIX_ROWS.map((row) => (
+            <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+              <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">{row.label}</td>
+              <td class="px-3 py-2">{row.lpKw.toFixed(1)} kW</td>
+              <td class="px-3 py-2 font-bold" style="color:var(--accent)">{row.ngKw.toFixed(1)} kW</td>
+              <td class="px-3 py-2">-{row.ngLossPct.toFixed(1)}%</td>
+              <td class="px-3 py-2">{row.alt5000NgKw.toFixed(1)} kW</td>
+              <td class="px-3 py-2 font-sans" style="color:var(--muted)">{row.typicalHome}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs pt-1">
+      <a href="/api/go?p=generac-guardian-22kw-7043" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Check Generac 22kW (7043) Price ↗</a>
+      <span>·</span>
+      <a href="/api/go?p=generac-guardian-26kw-7291" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Check Generac 26kW (7291) Price ↗</a>
+      <span>·</span>
+      <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Check Kohler 26RCA (24kW NG) Price ↗</a>
+      <span>·</span>
+      <a href="/api/go?p=kohler-30rcla" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Check Kohler 30RCLA Liquid-Cooled ↗</a>
+    </div>
+  </section>
+
+  <!-- 9-Block Domain-Specific Engineering Guide -->
+  <ToolLandingGuide
+    toolName="StandbyKW NEC 702 Generator Calculator"
+    authorSlug="graham-porter"
+    reviewerSlug="tessa-alvarez"
+    lastTested="2026-12-23"
+    headings={{
+      directAnswer: 'NEC 702 Whole-House Generator Sizing Formula',
+      howToUse: 'How to Size Running Loads, AC LRA Surge & Fuel Derating',
+      workedExample: 'Worked 2,500 sq ft Home + 3.5-Ton AC + Well Pump Walkthrough',
+      formula: 'NEC Article 702, Locked-Rotor Surge & Altitude Equations',
+      limitations: 'When a 26kW Air-Cooled Standby Generator Falls Short',
+      privacy: 'Zero-Upload Client-Side Sizing Privacy',
+      changelog: '16-Case Automated Verification & Datasheet Audit Log',
+      faq: 'Whole-House Standby Generator Sizing Questions',
+    }}
+    answerSummary="Under NEC Article 702 optional standby sizing rules, a whole-house generator must cover continuous running kW plus the single largest motor starting surge (typically central AC LRA × 240V × 0.65, or 0.35 with a soft starter). Because Natural Gas derates most air-cooled units by 8%–13.5% and altitude cuts 3.5% per 1,000 ft, a 2,500–3,200 sq ft home with central AC usually requires a 22kW to 26kW LP-rated standby generator ($5,899–$8,399 hardware)."
+    steps={[
+      {
+        title: 'Select home square footage, fuel, and panel size',
+        detail: 'Pick Natural Gas (NG) or Liquid Propane (LP), enter conditioned sq ft, and match your 100A, 150A, 200A, or 400A utility service entrance.',
+      },
+      {
+        title: 'Enter primary Central AC tonnage or exact condenser LRA',
+        detail: 'Check the outdoor condenser data plate for LRA (Locked Rotor Amps). Toggle the AC Soft Starter box to see how cutting inrush saves 7–10 kW of generator headroom.',
+      },
+      {
+        title: 'Add 240V dedicated loads and site elevation',
+        detail: 'Include well pumps (2.5× start), electric water heaters (4.5 kW), dryers (5.4 kW), ranges, heat pump auxiliary strips, and your elevation in feet.',
+      },
+      {
+        title: 'Compare Top-3 matched models and export your spec sheet',
+        detail: 'Click Copy Spec Summary to hand electricians exact NEC 702 kW, ATS ampacity, gas CFH, and load-shedding module counts.',
+      },
+    ]}
+    workedExample={{
+      scenario: 'Verified December 2026 baseline for a 2,500 sq ft suburban home on utility Natural Gas with a 3.5-ton central AC (92 LRA), a submersible well pump, and a 200A main service panel at sea level.',
+      inputs: [
+        { label: 'Home Area & Fuel', value: '2,500 sq ft · Natural Gas (NG)' },
+        { label: 'Primary Central AC', value: '3.5-Ton (3.9 kW run · 92 LRA)' },
+        { label: 'Dedicated Pumps', value: 'Submersible Well Pump (1.5 kW)' },
+        { label: 'Elevation / Ambient', value: '0 ft · 77°F (0% site derate)' },
+      ],
+      outputs: [
+        { label: 'Continuous Running Load', value: '8.43 kW (incl. 3.03 kW base)' },
+        { label: 'Largest Motor Surge Adder', value: '+10.45 kW (3.5-Ton AC 92 LRA)' },
+        { label: 'Required Site NG Output', value: '18.9 kW (78.8A @ 240V)' },
+        { label: 'Recommended Tier & ATS', value: '22kW Class (19.5kW NG) · 200A SE-ATS' },
+      ],
+      note: 'Adding a $350 electronic soft starter on the 3.5-ton AC drops starting demand from 14.35 kW to 7.73 kW, reducing required site NG output from 18.9 kW to 12.3 kW and opening 14kW–18kW options.',
+    }}
+    methodology={{
+      summary: 'StandbyKW models residential optional standby systems under NFPA 70 (NEC Article 702) using deterministic locked-rotor motor starting physics, empirical fuel-derating curves, and NFPA 37 installation clearances. Every equation is tested by our 16-case Node regression script before each build.',
+      formula: `Running_kW     = Base_Essential_kW + HVAC_Running_kW + Dedicated_Appliances_kW
+AC_Start_kW    = (Condenser_LRA × 240V / 1000) × (SoftStarter ? 0.35 : 0.65)
+Peak_Demand_kW = Running_kW + max(AC_Start_kW - AC_Run_kW, WellPump_Run_kW × 1.5)
+Site_Factor    = (1 - 0.035 × Altitude_ft / 1000) × (1 - 0.01 × max(0, Temp_F - 77) / 10)
+Required_kW    = max(Running_kW × 1.20, Peak_Demand_kW) / Site_Factor`,
+      sources: [
+        { label: 'NFPA 70 (NEC Article 702 — Optional Standby Systems)', url: 'https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70' },
+        { label: 'NFPA 37 (Stationary Combustion Engines Clearance Standard)', url: 'https://www.nfpa.org/codes-and-standards/nfpa-37-standard-development/37' },
+        { label: 'U.S. EIA — Natural Gas & Propane BTU Heat Content Reference', url: 'https://www.eia.gov/energyexplained/units-and-calculators/british-thermal-units.php' },
+      ],
+    }}
+    limitations={[
+      'Utility gas meter starvation: a 24kW–26kW standby generator draws 310–350 CFH at 100% load. Many residential 250 CFH meters require a free or paid utility meter upgrade and 1-1/4" schedule-40 black iron piping.',
+      'All-electric heating trap: 10 kW to 20 kW electric heat pump auxiliary strips plus an electric range and water heater easily exceed 26kW air-cooled limits unless locked out via Smart Load-Shedding Modules (SMM) under NEC 702.4(B)(2)(b).',
+      'Local permit load sheets: inspectors in Florida, Texas, and California often require a signed NEC Article 220 / 702 load calculation sheet from your installing electrical contractor before issuing a permit.',
+    ]}
+    concept={{
+      heading: 'Why Motor Starting Surge (LRA) Drives Standby Generator Sizing More Than Square Footage',
+      paragraphs: [
+        'Homeowners often guess generator capacity by square footage alone, assuming a 2,500 sq ft house needs 20 kW of continuous power. In practice, typical household lighting, refrigerators, Wi-Fi, and a gas furnace blower draw just 3 to 5 kW continuously. The sizing bottleneck is the brief 0.5-to-1.5-second locked-rotor current spike when a central air conditioner compressor or deep-well submersible pump starts from a dead stop.',
+        'When a 4-ton or 5-ton condenser pulls 109 to 134 LRA at 240V, a small generator experiences severe voltage sag (>35% dip) and frequency drop, tripping the main breaker or stalling the engine. Sizing against nameplate LRA — and testing whether an active soft starter or smart load-shedding module eliminates a jump from a $6,500 air-cooled unit to a $14,500 liquid-cooled generator — prevents both undersized nuisance trips and $8,000 oversizing mistakes.',
+      ],
+    }}
+    faqs={homeFaqs}
+  />
+
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 pb-4">
+    <MicroFeedbackBar />
+  </div>
+
+  <TopicClusterLinks
+    heading="Explore StandbyKW Cluster Calculators & Sizing Guides"
+    pillar={{ title: '18-Model Standby Generator Spec Chart (CSV/JSON)', href: '/chart/' }}
+    relatedTools={[
+      { title: 'Generator Fuel Consumption & Tank Runtime Calculator', href: '/generator-fuel-consumption/', desc: 'Calculate NG CFH, LP GPH at 50%/100% load, and 250/500/1000-gal propane outage days.' },
+      { title: 'AC LRA Surge & Soft-Starter Calculator', href: '/ac-lra-surge-calculator/', desc: 'Convert condenser LRA into starting kW and test Micro-Air/Hyper soft-starter savings.' },
+      { title: 'Transfer Switch (ATS) & Load-Shedding Calculator', href: '/transfer-switch-sizing/', desc: 'Size 100A vs. 200A SE-ATS, copper feeder AWG, and NEC 702.4(B)(2) SMM modules.' },
+    ]}
+    relatedGuides={[
+      { title: 'Generac 22kW vs. 26kW Whole-House Generator', href: '/guides/generac-22kw-vs-26kw-whole-house-generator/', desc: 'Exact NG output (19.5kW vs 22.5kW), gas line CFH jump, feeder wire, and $800 price gap.' },
+      { title: 'Generac 26kW vs. Kohler 26RCA Comparison', href: '/guides/generac-26kw-vs-kohler-26rca/', desc: '22.5kW vs 24.0kW Natural Gas output, hydraulic lifters, PowerBoost surge, and dealer trade-offs.' },
+      { title: 'What Size Generator for a 3,000 Sq Ft House?', href: '/guides/what-size-generator-for-3000-sq-ft-house/', desc: 'Worked NEC 702 load budgets across gas-heat, dual-HVAC, and all-electric 3,000 sq ft layouts.' },
+      { title: 'Natural Gas vs. Propane Standby Generator Derating', href: '/guides/natural-gas-vs-propane-standby-generator-derating/', desc: 'Why NG loses 8%–13.5% kW, 500-gal propane runtime math, and meter upgrade thresholds.' },
+      { title: 'Whole-House Generator for a 5-Ton AC & Soft Starter', href: '/guides/whole-house-generator-5-ton-ac-soft-starter/', desc: 'How a 134 LRA 5-ton condenser starts cleanly on a 22kW–26kW air-cooled unit with a soft starter.' },
+    ]}
+  />
+
+  <script>
+    import { calculateGeneratorSize, type FuelSource } from '../lib/sizing-engine';
+    import { matchModelsForStandby } from '../lib/models-data';
+
+    const $ = (id: string) => document.getElementById(id);
+    const inSqft = $('in-sqft') as HTMLInputElement;
+    const inFuel = $('in-fuel') as HTMLSelectElement;
+    const inPanel = $('in-panel') as HTMLSelectElement;
+    const inScope = $('in-scope') as HTMLSelectElement;
+    const inAc1 = $('in-ac1') as HTMLSelectElement;
+    const inLra = $('in-lra') as HTMLInputElement;
+    const inAc2 = $('in-ac2') as HTMLSelectElement;
+    const inSoft = $('in-soft') as HTMLInputElement;
+    const inWell = $('in-well') as HTMLInputElement;
+    const inSump = $('in-sump') as HTMLInputElement;
+    const inWh = $('in-wh') as HTMLInputElement;
+    const inDryer = $('in-dryer') as HTMLInputElement;
+    const inRange = $('in-range') as HTMLInputElement;
+    const inHpAux = $('in-hpaux') as HTMLInputElement;
+    const inEv = $('in-ev') as HTMLInputElement;
+    const inExtra = $('in-extra') as HTMLInputElement;
+    const inAlt = $('in-alt') as HTMLInputElement;
+    const inTemp = $('in-temp') as HTMLInputElement;
+
+    let lastSummaryText = '';
+
+    function renderMatchedModels(reqKw: number, fuel: FuelSource) {
+      const container = $('matched-models-grid');
+      if (!container) return;
+      const matched = matchModelsForStandby(reqKw, fuel).models;
+      container.replaceChildren();
+      matched.forEach((m, idx) => {
+        const card = document.createElement('div');
+        card.className = 'ui-card p-3.5 flex flex-col justify-between gap-2.5 text-xs';
+
+        const top = document.createElement('div');
+        top.className = 'space-y-1.5';
+
+        const badgeRow = document.createElement('div');
+        badgeRow.className = 'flex items-center justify-between gap-2';
+        const badge = document.createElement('span');
+        badge.className = 'spec-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold';
+        badge.textContent = idx === 0 ? 'BEST FIT' : m.coolingType.toUpperCase();
+        const price = document.createElement('span');
+        price.className = 'font-mono font-bold';
+        price.style.color = 'var(--ink)';
+        price.textContent = m.priceRange;
+        badgeRow.append(badge, price);
+
+        const title = document.createElement('div');
+        title.className = 'font-display text-sm font-bold';
+        title.style.color = 'var(--ink)';
+        title.textContent = `${m.brand} ${m.model}`;
+
+        const specs = document.createElement('div');
+        specs.className = 'font-mono text-[11px]';
+        specs.style.color = 'var(--muted)';
+        specs.textContent = `${m.lpKw}kW LP / ${m.ngKw}kW NG · ${m.soundDb} dB · ${m.atsIncluded}`;
+
+        const trade = document.createElement('p');
+        trade.className = 'text-[11px] leading-snug';
+        trade.style.color = 'var(--muted)';
+        trade.textContent = m.honestTradeoff;
+
+        top.append(badgeRow, title, specs, trade);
+
+        const bottom = document.createElement('div');
+        bottom.className = 'flex items-center justify-between pt-2 border-t';
+        bottom.style.borderColor = 'var(--border)';
+
+        const fuelSpan = document.createElement('span');
+        fuelSpan.className = 'font-mono text-[10px]';
+        fuelSpan.style.color = 'var(--muted)';
+        fuelSpan.textContent = `50%: ${m.fuelHalfLoadCfh} CFH / ${m.fuelHalfLoadGph} GPH`;
+
+        const cta = document.createElement('a');
+        cta.setAttribute('href', '/api/go?p=' + encodeURIComponent(m.slug));
+        cta.target = '_blank';
+        cta.rel = 'sponsored nofollow noopener';
+        cta.className = 'ui-btn-primary px-3 py-1 font-mono text-[11px] font-bold';
+        cta.textContent = 'Check Price →';
+
+        bottom.append(fuelSpan, cta);
+        card.append(top, bottom);
+        container.append(card);
+      });
+    }
+
+    function update() {
+      const fuel: FuelSource = inFuel.value === 'lp' ? 'lp' : 'ng';
+      const panelAmps = Number(inPanel.value) as 100 | 150 | 200 | 400;
+      const res = calculateGeneratorSize({
+        homeSqFt: Number(inSqft.value) || 2500,
+        fuel,
+        acTons: Number(inAc1.value) || 0,
+        customAcLra: Number(inLra.value) > 0 ? Number(inLra.value) : undefined,
+        softStarter: inSoft.checked,
+        secondAcTons: Number(inAc2.value) || 0,
+        hasWellPump: inWell.checked,
+        hasSumpPump: inSump.checked,
+        hasElectricWaterHeater: inWh.checked,
+        hasElectricDryer: inDryer.checked,
+        hasElectricRange: inRange.checked,
+        hasHeatPumpAux: inHpAux.checked,
+        hasEvCharger: inEv.checked,
+        extraContinuousKw: Number(inExtra.value) || 0,
+        altitudeFt: Number(inAlt.value) || 0,
+        ambientTempF: Number(inTemp.value) || 77,
+        servicePanelAmps: panelAmps,
+        wholeHouseCoverage: inScope.value === 'whole',
+      });
+
+      const setTxt = (id: string, val: string) => { const el = $(id); if (el) el.textContent = val; };
+      setTxt('lbl-alt', `${Number(inAlt.value).toLocaleString()} ft (-${res.altitudeDeratePct}%)`);
+      setTxt('lbl-temp', `${inTemp.value}°F (-${res.ambientDeratePct}%)`);
+      setTxt('out-tier', String(res.recommendedTierKw));
+      setTxt('out-cooling', res.coolingRecommendation);
+      setTxt('out-fuel-badge', fuel === 'ng' ? 'NG Rated' : 'LP Rated');
+      setTxt('out-req-sub', `Required on ${fuel.toUpperCase()}: ${res.requiredSiteFuelKw} kW (${res.generatorAmps240V}A @ 240V)`);
+      setTxt('out-running', `${res.continuousRunningKw} kW`);
+      setTxt('out-surge', `+${res.largestMotorSurgeAdderKw} kW`);
+      setTxt('out-ats', `${res.recommendedAtsAmps}A ATS · ${res.loadShedModulesSuggested} SMM`);
+      setTxt('out-fuel', `${res.estimatedHalfLoadNgCfh} CFH NG / ${res.estimatedHalfLoadLpGph} GPH LP`);
+
+      if (inLra) inLra.placeholder = res.acLraUsed ? `Auto (${res.acLraUsed} LRA)` : 'No Central AC';
+
+      const warnBox = $('out-warnings');
+      if (warnBox) {
+        warnBox.replaceChildren();
+        if (res.warnings.length === 0) {
+          const okDiv = document.createElement('div');
+          okDiv.className = 'rounded border px-3 py-2 font-mono text-[11px]';
+          okDiv.style.background = 'var(--secondary-soft)';
+          okDiv.style.borderColor = 'var(--border)';
+          okDiv.style.color = 'var(--ink)';
+          okDiv.textContent = `✓ Clean NEC 702 fit inside ${res.recommendedTierKw}kW ${res.coolingRecommendation.toLowerCase()} class. 500-gal LP runtime @ 50%: ~${res.tank500RuntimeHours} hrs.`;
+          warnBox.append(okDiv);
+        } else {
+          res.warnings.forEach((w) => {
+            const d = document.createElement('div');
+            d.className = 'rounded border px-3 py-2 font-medium';
+            d.style.background = 'var(--accent-soft)';
+            d.style.borderColor = 'color-mix(in srgb, var(--accent) 40%, transparent)';
+            d.style.color = 'var(--ink)';
+            d.textContent = `⚠ ${w}`;
+            warnBox.append(d);
+          });
+        }
+      }
+
+      // Cross-tool URL pass-through
+      const linkFuel = $('link-fuel') as HTMLAnchorElement | null;
+      if (linkFuel) linkFuel.setAttribute('href', `/generator-fuel-consumption/?kw=${encodeURIComponent(String(res.recommendedTierKw))}&fuel=${encodeURIComponent(fuel)}`);
+      const linkLra = $('link-lra') as HTMLAnchorElement | null;
+      if (linkLra) linkLra.setAttribute('href', `/ac-lra-surge-calculator/?lra=${encodeURIComponent(String(res.acLraUsed || 92))}&base=${encodeURIComponent(String(res.continuousRunningKw))}&fuel=${encodeURIComponent(fuel)}`);
+      const linkAts = $('link-ats') as HTMLAnchorElement | null;
+      if (linkAts) linkAts.setAttribute('href', `/transfer-switch-sizing/?kw=${encodeURIComponent(String(res.requiredSiteFuelKw))}&panel=${encodeURIComponent(String(panelAmps))}&managed=${encodeURIComponent(String(Math.round((res.hvacRunningKw + res.applianceRunningKw) * 10) / 10))}`);
+
+      renderMatchedModels(res.requiredSiteFuelKw, fuel);
+
+      lastSummaryText = [
+        `StandbyKW NEC 702 Sizing Summary (standbykw.com)`,
+        `--------------------------------------------------`,
+        `Home Area: ${inSqft.value} sq ft | Fuel: ${fuel.toUpperCase()} | Panel: ${panelAmps}A (${inScope.value === 'whole' ? 'Whole-House' : 'Essential'})`,
+        `Continuous Running Load: ${res.continuousRunningKw} kW (Base ${res.baseEssentialKw} + HVAC ${res.hvacRunningKw} + Appliances ${res.applianceRunningKw})`,
+        `Largest Motor Surge: +${res.largestMotorSurgeAdderKw} kW (${res.largestMotorSource})`,
+        `Site Derating: -${res.altitudeDeratePct}% altitude (${inAlt.value} ft), -${res.ambientDeratePct}% temp (${inTemp.value}°F)`,
+        `Required Site ${fuel.toUpperCase()} Output: ${res.requiredSiteFuelKw} kW (${res.generatorAmps240V}A @ 240V)`,
+        `Recommended Class: ${res.recommendedTierKw} kW (${res.coolingRecommendation})`,
+        `Transfer Switch: ${res.recommendedAtsLabel} | Suggested Load-Shed Modules: ${res.loadShedModulesSuggested}`,
+        `Est. 50% Load Burn: ${res.estimatedHalfLoadNgCfh} CFH NG / ${res.estimatedHalfLoadLpGph} GPH LP (500-gal tank: ~${res.tank500RuntimeHours} hrs)`,
+      ].join('\n');
+    }
+
+    const PRESETS: Record<string, () => void> = {
+      'essential-1800': () => {
+        inSqft.value = '1800'; inFuel.value = 'ng'; inPanel.value = '100'; inScope.value = 'essential';
+        inAc1.value = '0'; inLra.value = ''; inAc2.value = '0'; inSoft.checked = false;
+        inWell.checked = false; inSump.checked = true; inWh.checked = false; inDryer.checked = false;
+        inRange.checked = false; inHpAux.checked = false; inEv.checked = false; inExtra.value = '0';
+        inAlt.value = '0'; inTemp.value = '77';
+      },
+      'mid-2500': () => {
+        inSqft.value = '2500'; inFuel.value = 'ng'; inPanel.value = '200'; inScope.value = 'whole';
+        inAc1.value = '3.5'; inLra.value = ''; inAc2.value = '0'; inSoft.checked = false;
+        inWell.checked = true; inSump.checked = false; inWh.checked = false; inDryer.checked = false;
+        inRange.checked = false; inHpAux.checked = false; inEv.checked = false; inExtra.value = '0';
+        inAlt.value = '0'; inTemp.value = '77';
+      },
+      'large-3200': () => {
+        inSqft.value = '3200'; inFuel.value = 'ng'; inPanel.value = '200'; inScope.value = 'whole';
+        inAc1.value = '5'; inLra.value = ''; inAc2.value = '2.5'; inSoft.checked = false;
+        inWell.checked = false; inSump.checked = false; inWh.checked = false; inDryer.checked = false;
+        inRange.checked = false; inHpAux.checked = false; inEv.checked = false; inExtra.value = '0';
+        inAlt.value = '0'; inTemp.value = '95';
+      },
+      'electric-2800': () => {
+        inSqft.value = '2800'; inFuel.value = 'lp'; inPanel.value = '200'; inScope.value = 'whole';
+        inAc1.value = '4'; inLra.value = ''; inAc2.value = '0'; inSoft.checked = true;
+        inWell.checked = true; inSump.checked = false; inWh.checked = true; inDryer.checked = true;
+        inRange.checked = true; inHpAux.checked = true; inEv.checked = false; inExtra.value = '0';
+        inAlt.value = '0'; inTemp.value = '77';
+      },
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset || '';
+        if (PRESETS[key]) {
+          PRESETS[key]();
+          document.querySelectorAll<HTMLButtonElement>('.preset-btn').forEach((b) => {
+            b.style.background = 'var(--surface)';
+            b.style.borderColor = 'var(--border)';
+            b.style.color = 'var(--ink)';
+          });
+          btn.style.background = 'var(--accent-soft)';
+          btn.style.borderColor = 'var(--accent)';
+          btn.style.color = 'var(--accent)';
+          update();
+        }
+      });
+    });
+
+    [inSqft, inFuel, inPanel, inScope, inAc1, inLra, inAc2, inSoft, inWell, inSump, inWh, inDryer, inRange, inHpAux, inEv, inExtra, inAlt, inTemp].forEach((el) => {
+      el?.addEventListener('input', update);
+      el?.addEventListener('change', update);
+    });
+
+    $('btn-copy-spec')?.addEventListener('click', async () => {
+      const btn = $('btn-copy-spec');
+      try {
+        await navigator.clipboard.writeText(lastSummaryText);
+        if (btn) {
+          btn.textContent = 'Copied Spec ✓';
+          setTimeout(() => { btn.textContent = 'Copy Spec Summary'; }, 2000);
+        }
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'tool_complete', path: '/', meta: 'copy_spec_summary' }),
+        }).catch(() => {});
+      } catch {
+        if (btn) btn.textContent = 'Copy Failed';
+      }
+    });
+
+    // Hydrate from URL params if returning from a sub-calculator
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('fuel') === 'lp' || sp.get('fuel') === 'ng') inFuel.value = sp.get('fuel')!;
+      if (sp.get('sqft')) inSqft.value = sp.get('sqft')!;
+      if (sp.get('lra')) inLra.value = sp.get('lra')!;
+    } catch {}
+
+    update();
+  </script>
+</BaseLayout>

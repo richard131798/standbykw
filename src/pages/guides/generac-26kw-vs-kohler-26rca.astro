@@ -1,0 +1,119 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+
+const faqs = [
+  {
+    question: 'Why does the Kohler 26RCA deliver 24kW on Natural Gas while the Generac 26kW only delivers 22.5kW?',
+    answer: 'The Kohler 26RCA uses Kohler’s larger 999cc commercial-grade Command PRO engine paired with a heavy-duty alternator wound specifically for lower natural gas derating (-7.7% vs. -13.5% on the Generac 7291). That 1.5 kW (6.3A) advantage gives Kohler 100.0A full output on utility natural gas.',
+  },
+  {
+    question: 'Do Kohler 26RCA hydraulic valve lifters really save maintenance money over 10 years?',
+    answer: 'Yes. Generac’s G-Force air-cooled engine uses mechanical valve lifters that require an initial valve-lash inspection/adjustment at 25 runtime hours and every 400 hours thereafter ($180–$300 per dealer visit). Kohler’s Command PRO engine uses automotive-style hydraulic valve lifters that never require manual lash adjustments.',
+  },
+  {
+    question: 'When is Generac 26kW still the smarter buy over Kohler 26RCA?',
+    answer: 'Choose the Generac 26kW (7291) when you live in a rural county with zero authorized Kohler technicians within 50 miles, or when you want to save $700–$1,000 upfront on hardware while still getting 22.5 kW on Natural Gas and a bundled 200A SE-ATS.',
+  },
+];
+---
+
+<GuideArticleLayout
+  title="Generac 26kW vs. Kohler 26RCA: 2026 Engineering Showdown"
+  description="Compare Generac Guardian 26kW (7291) vs. Kohler 26RCA: 22.5kW vs. 24.0kW Natural Gas output, hydraulic valve lifters, PowerBoost surge, and dealer trade-offs."
+  eyebrow="Flagship Air-Cooled Comparison · 26kW Class"
+  summaryHeading="Flagship 26kW Engineering Verdict"
+  answerFirst="Choose the Kohler 26RCA ($7,299–$8,399) if you run on utility Natural Gas, start a 5-ton AC, and have a certified Kohler dealer within 30 miles: it delivers 24.0 kW on NG (+1.5 kW over Generac), eliminates 25-hour valve-lash service via hydraulic lifters, and handles heavy motor surges with PowerBoost. Choose the Generac Guardian 26kW 7291 ($6,649–$7,399) if rural dealer density, $800 lower upfront cost, and easier parts availability matter most."
+  authorSlug="graham-porter"
+  reviewerSlug="tessa-alvarez"
+  faqs={faqs}
+  faqHeading="Generac 26kW vs. Kohler 26RCA FAQ"
+  relatedGuides={[
+    { title: 'Generac 22kW vs. 26kW Whole-House Generator', href: '/guides/generac-22kw-vs-26kw-whole-house-generator/', desc: 'See whether 22kW (19.5kW NG) is sufficient before stepping up to 26kW.' },
+    { title: 'Natural Gas vs. Propane Standby Generator Derating', href: '/guides/natural-gas-vs-propane-standby-generator-derating/', desc: 'Understand why NG derating swings from 7.7% to 13.5% across brands.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Spec-by-Spec Comparison: Generac 7291 vs. Kohler 26RCA</h2>
+    <p>
+      Both units sit at the absolute ceiling of residential air-cooled standby generators (26.0 kW LP) before costs double into the 30kW liquid-cooled tier ($13,500+). Here is how the <a href="/api/go?p=generac-guardian-26kw-7291" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Generac Guardian 26kW (7291)</a> and <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Kohler 26RCA</a> compare across hard NEC Article 702 numbers:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Metric</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Generac 26kW (7291)</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--accent)">Kohler 26RCA</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Advantage</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono">
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Natural Gas Rating</td>
+            <td class="px-3 py-2">22.5 kW (93.8A)</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">24.0 kW (100.0A)</td>
+            <td class="px-3 py-2 font-sans">Kohler (+1.5 kW / +6.7%)</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Propane Rating</td>
+            <td class="px-3 py-2">26.0 kW (108.3A)</td>
+            <td class="px-3 py-2">26.0 kW (108.3A)</td>
+            <td class="px-3 py-2 font-sans">Tie</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Valve Lifters</td>
+            <td class="px-3 py-2 font-sans">Mechanical (25-hr lash check)</td>
+            <td class="px-3 py-2 font-sans font-bold" style="color:var(--accent)">Hydraulic (Zero adjustment)</td>
+            <td class="px-3 py-2 font-sans">Kohler</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">50% Load Fuel Burn</td>
+            <td class="px-3 py-2">239 CFH NG / 2.67 GPH LP</td>
+            <td class="px-3 py-2">252 CFH NG / 2.60 GPH LP</td>
+            <td class="px-3 py-2 font-sans">Generac NG / Kohler LP</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Sound Level @ 23 ft</td>
+            <td class="px-3 py-2">67 dB</td>
+            <td class="px-3 py-2">67 dB</td>
+            <td class="px-3 py-2 font-sans">Tie</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Warranty</td>
+            <td class="px-3 py-2 font-sans">5-Year Limited</td>
+            <td class="px-3 py-2 font-sans">5-Year / 2,000-Hour</td>
+            <td class="px-3 py-2 font-sans">Kohler (Parts/Labor yrs 1–2)</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Hardware Street Price</td>
+            <td class="px-3 py-2 font-bold">$6,649–$7,399</td>
+            <td class="px-3 py-2">$7,299–$8,399</td>
+            <td class="px-3 py-2 font-sans">Generac (-$750 to -$1,000)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Motor Starting (PowerBoost vs. G-Force) &amp; 10-Year Ownership Math</h2>
+    <p>
+      Both units are capable of starting a 5-ton central air conditioner when paired with proper load management, but Kohler&apos;s PowerBoost voltage regulator holds voltage tighter during sudden locked-rotor transients (less than 1% steady-state voltage variation and fast recovery within 10 seconds of utility transfer). Over a 10-year ownership horizon with two multi-day outages per year:
+    </p>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong style="color:var(--ink)">Valve Service Savings:</strong> Skipping the 25-hour break-in valve-lash check and subsequent 400-hour adjustments saves roughly $250 to $500 over 10 years on the Kohler 26RCA compared to Generac air-cooled models.</li>
+      <li><strong style="color:var(--ink)">Transfer Switch Ecosystem:</strong> Kohler&apos;s 200A RXT transfer switch integrates with its OnCue Plus monitoring app and programmable load-shed relays, whereas Generac bundles its 200A SE-ATS with plug-and-play Smart Management Modules (SMM) that wire directly into 240V circuits without extra low-voltage control wiring.</li>
+      <li><strong style="color:var(--ink)">Third Option Worth Checking:</strong> If you want 24.0 kW on Natural Gas at a price closer to Generac, inspect the <a href="/api/go?p=briggs-powerprotect-26kw" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Briggs &amp; Stratton PowerProtect 26kW ($6,599–$7,499)</a> which includes a 6-year comprehensive parts-and-labor warranty.</li>
+    </ul>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Dealer Coverage Reality Check Before Ordering</h2>
+    <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Rule of Thumb: Call 2 local authorized service shops BEFORE buying hardware.
+- If Kohler authorized shop wait time &lt; 5 days -> Kohler 26RCA wins on NG output &amp; engine build.
+- If nearest Kohler tech is &gt; 60 miles away     -> Generac 26kW wins on storm-week repair speed.</pre>
+    <p>
+      A standby generator is only as reliable as the technician who can replace a failed starter relay or controller board 48 hours after a hurricane or ice storm. Verify your exact required NG kW in our <a href="/" class="font-semibold underline" style="color:var(--accent)">NEC 702 Generator Calculator</a> and check full 18-model specs on the <a href="/chart/" class="font-semibold underline" style="color:var(--accent)">Standby Generator Spec Chart</a>.
+    </p>
+  </section>
+</GuideArticleLayout>

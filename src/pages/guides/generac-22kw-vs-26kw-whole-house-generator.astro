@@ -1,0 +1,125 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+
+const faqs = [
+  {
+    question: 'Does the Generac 26kW use a bigger engine or enclosure than the Generac 22kW?',
+    answer: 'No. Both the Generac Guardian 22kW (7043) and 26kW (7291) sit inside the same 48 × 25 × 29-inch aluminum enclosure and share the 999cc G-Force 1000 V-twin platform. The 26kW uses higher compression, revised alternator windings, and higher fuel throughput to push LP output to 26kW and Natural Gas output to 22.5kW.',
+  },
+  {
+    question: 'Why does the Generac 26kW cost more to wire than the 22kW on propane?',
+    answer: 'At 240V on propane, the 22kW draws 91.7A (protected by a 100A main breaker and 3 AWG copper wire). The 26kW draws 108.3A on propane, which requires stepping up to a 125A breaker and 2 AWG or 1 AWG copper (or 2/0 aluminum) feeder cable, adding roughly $350 to $600 in electrical material and conduit labor.',
+  },
+  {
+    question: 'Will a Generac 22kW run a 5-ton central AC on Natural Gas?',
+    answer: 'On Natural Gas (19.5kW / 81.3A), a 22kW Generac struggles to start a single-stage 5-ton AC (134 LRA = 20.9 kW effective starting surge) once household base loads are active. Installing a $350 electronic soft starter drops starting demand to 11.3 kW, letting either the 22kW or 26kW start a 5-ton condenser cleanly.',
+  },
+];
+---
+
+<GuideArticleLayout
+  title="Generac 22kW vs. 26kW Whole-House Generator (2026)"
+  description="Compare Generac Guardian 22kW (7043) vs. 26kW (7291) on real Natural Gas kW (19.5 vs 22.5kW), 100A vs 125A feeder wire, gas CFH, and $800 price gap."
+  eyebrow="Model Showdown · Generac Guardian Series"
+  summaryHeading="Direct Engineering Verdict"
+  answerFirst="Buy the Generac Guardian 26kW (7291) over the 22kW (7043) if your home runs on Natural Gas and exceeds 2,800 sq ft, has a 4-ton or 5-ton AC, or sits above 3,000 ft elevation: for roughly $750 to $900 more in hardware, you gain 3.0 kW of real Natural Gas output (22.5kW vs. 19.5kW) in the exact same 48-inch footprint. Stick with the 22kW (7043) if you want to stay on 100A (3 AWG copper) feeder wiring and keep peak gas demand under 328 CFH."
+  authorSlug="graham-porter"
+  reviewerSlug="tessa-alvarez"
+  faqs={faqs}
+  faqHeading="Generac 22kW vs. 26kW Technical FAQ"
+  relatedGuides={[
+    { title: 'Generac 26kW vs. Kohler 26RCA Showdown', href: '/guides/generac-26kw-vs-kohler-26rca/', desc: 'Compare 22.5kW vs 24.0kW NG output, hydraulic lifters, and service intervals.' },
+    { title: 'Whole-House Generator for a 5-Ton AC & Soft Starter', href: '/guides/whole-house-generator-5-ton-ac-soft-starter/', desc: 'See whether a $350 soft starter eliminates the jump from 22kW to 26kW.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Side-by-Side Specs: Generac 7043 (22kW) vs. Generac 7291 (26kW)</h2>
+    <p>
+      Both models ship with Generac&apos;s 200A Service-Entrance Rated Automatic Transfer Switch (SE-ATS), Mobile Link Wi-Fi monitoring, a 5-year limited warranty, and the same 48-inch weather-resistant aluminum cabinet. The real engineering differences hide in Natural Gas derating, maximum 240V amperage, feeder conductor gauge, and full-load gas consumption:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Specification</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Generac 22kW (7043)</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--accent)">Generac 26kW (7291)</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Net Difference</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono">
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Liquid Propane (LP) Output</td>
+            <td class="px-3 py-2">22.0 kW (91.7A)</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">26.0 kW (108.3A)</td>
+            <td class="px-3 py-2">+4.0 kW (+18.2%)</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Natural Gas (NG) Output</td>
+            <td class="px-3 py-2">19.5 kW (81.3A)</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">22.5 kW (93.8A)</td>
+            <td class="px-3 py-2">+3.0 kW (+15.4%)</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">NG Derating Penalty</td>
+            <td class="px-3 py-2">-11.4%</td>
+            <td class="px-3 py-2">-13.5%</td>
+            <td class="px-3 py-2">26kW derates harder on NG</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">50% Load Fuel Burn</td>
+            <td class="px-3 py-2">228 CFH NG / 2.53 GPH LP</td>
+            <td class="px-3 py-2">239 CFH NG / 2.67 GPH LP</td>
+            <td class="px-3 py-2">+4.8% NG / +5.5% LP</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">100% Load Peak NG Flow</td>
+            <td class="px-3 py-2">327 CFH (327k BTU/hr)</td>
+            <td class="px-3 py-2">355 CFH (355k BTU/hr)</td>
+            <td class="px-3 py-2">+28 CFH peak demand</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Generator Breaker &amp; Copper Wire</td>
+            <td class="px-3 py-2">100A · 3 AWG Copper</td>
+            <td class="px-3 py-2">110A–125A · 2–1 AWG Copper</td>
+            <td class="px-3 py-2">+$350–$600 wire cost</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">500-Gal Propane Autonomy (50%)</td>
+            <td class="px-3 py-2">158 hours (6.6 days)</td>
+            <td class="px-3 py-2">150 hours (6.2 days)</td>
+            <td class="px-3 py-2">-8 hours per fill</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Street Hardware Price (w/ 200A ATS)</td>
+            <td class="px-3 py-2">$5,899–$6,499</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">$6,649–$7,399</td>
+            <td class="px-3 py-2">+$750–$900</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Hidden Installation Costs Between 22kW and 26kW</h2>
+    <p>
+      Many homeowners see a $800 retail sticker spread between the <a href="/api/go?p=generac-guardian-22kw-7043" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Generac 22kW (7043)</a> and the <a href="/api/go?p=generac-guardian-26kw-7291" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Generac 26kW (7291)</a> and assume the upgrade is almost free. Check three infrastructure thresholds first:
+    </p>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong style="color:var(--ink)">Feeder Wire Step-Up (+$350 to $600):</strong> Because the 26kW outputs 108.3A on propane (125A breaker), electricians cannot reuse standard 100A 3 AWG copper cable. On a 60-foot trench run, upgrading from 3 AWG copper to 1 AWG copper or 2/0 aluminum adds noticeable conduit and conductor cost.</li>
+      <li><strong style="color:var(--ink)">Gas Pipe Diameter &amp; Meter Pressure:</strong> At 355 CFH full-load natural gas flow, a 50-foot run of 1-inch black iron pipe suffers excessive pressure drop (below 5 inches water column), forcing either 1-1/4 inch pipe or a 2 PSI elevated gas meter with a dedicated step-down regulator at the generator. Test your exact line sizing in our <a href="/generator-fuel-consumption/" class="font-semibold underline" style="color:var(--accent)">Fuel Consumption Calculator</a>.</li>
+      <li><strong style="color:var(--ink)">Altitude Headroom Buffer:</strong> If you live in Denver (5,280 ft, -18.5% altitude derate), the 22kW NG drops to just 15.9 kW real site power, while the 26kW NG preserves 18.3 kW — enough to start a 4-ton central AC cleanly without shutting off the kitchen.</li>
+    </ul>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Worked Cost-Per-kW Breakdown &amp; Buying Decision</h2>
+    <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Generac 22kW (7043) on NG: $6,199 / 19.5 kW = $317.90 per usable NG kW
+Generac 26kW (7291) on NG: $6,999 / 22.5 kW = $311.07 per usable NG kW
+Generac 24kW (7210) on NG: $6,549 / 21.0 kW = $311.86 per usable NG kW</pre>
+    <p>
+      On a cost-per-usable-kW basis, the 26kW actually wins slightly ($311/kW vs. $318/kW), while the middle <a href="/api/go?p=generac-guardian-24kw-7210" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Generac 24kW (7210)</a> stays cleanly inside a 100A breaker (3 AWG copper) while still delivering 21.0 kW on NG. If your home needs maximum Natural Gas output without stepping into liquid-cooled territory, also compare the <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Kohler 26RCA (24.0 kW NG)</a> or verify your exact NEC Article 702 load in our <a href="/" class="font-semibold underline" style="color:var(--accent)">Standby kW Calculator</a>.
+    </p>
+  </section>
+</GuideArticleLayout>

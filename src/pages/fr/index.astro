@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import { SITE } from '../../config/site';
+
+const hreflangLinks = [
+  { lang: 'en', href: `${SITE.url}/` },
+  { lang: 'de', href: `${SITE.url}/de/` },
+  { lang: 'fr', href: `${SITE.url}/fr/` },
+  { lang: 'ja', href: `${SITE.url}/ja/` },
+  { lang: 'x-default', href: `${SITE.url}/` },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'StandbyKW Calculateur Groupe Électrogène Maison (kW & kVA)',
+  description: 'Calculez la puissance en kW et kVA de votre groupe électrogène de secours résidentiel : charges continues, pic de démarrage pompe à chaleur, gaz naturel vs propane et inverseur ATS.',
+  url: `${SITE.url}/fr/`,
+  inLanguage: 'fr',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'EUR' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Calculateur Groupe Électrogène (FR)', item: `${SITE.url}/fr/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Quelle puissance de groupe électrogène choisir pour toute une maison ?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Pour les circuits essentiels (réfrigérateur, chaudière, éclairage, box internet), 10 à 14 kW suffisent. Pour une maison complète de 200 à 280 m² avec climatisation centrale ou pompe à chaleur, prévoyez 20 à 26 kW (25 à 32,5 kVA) avec inverseur de source automatique (ATS).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Quelle est la perte de puissance au gaz naturel par rapport au propane ?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Un groupe électrogène fixe refroidi par air perd généralement 8 % à 13,5 % de sa puissance nominale au gaz naturel par rapport au propane liquéfié (un modèle 22 kW propane délivre environ 19,5 kW au gaz naturel).',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Calculateur Groupe Électrogène Maison (kW, kVA & ATS)"
+  description="Calculez la puissance exacte (kW et kVA) d'un groupe électrogène de secours résidentiel : démarrage moteur, perte gaz naturel vs propane et inverseur ATS."
+  lang="fr"
+  canonical={`${SITE.url}/fr/`}
+  hreflangLinks={hreflangLinks}
+  jsonLd={[appLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-8 space-y-6" data-track-sec="fr-calculator">
+    <div class="space-y-1.5 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">Secours Résidentiel · kW · kVA (cos φ 0,8) · Gaz Naturel / Propane</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">Calculateur de Puissance Groupe Électrogène Maison (kW &amp; kVA)</h1>
+      <p class="text-xs sm:text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Réponse directe :</strong> Dimensionnez toujours votre groupe sur la <strong>charge continue + pic de démarrage du plus gros moteur</strong> (climatisation ou pompe de forage). Un démarreur progressif (soft starter) réduit l&apos;appel de courant de démarrage d&apos;environ 65 % et évite de surdimensionner le groupe.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 ui-card p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Charge continue maison (kW)</span>
+            <input id="fr-run" type="number" min="2" max="35" step="0.5" value="9.0" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Plus gros moteur / PAC (kW)</span>
+            <input id="fr-motor" type="number" min="0" max="15" step="0.5" value="4.0" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Carburant</span>
+            <select id="fr-fuel" class="w-full rounded border px-2.5 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="ng" selected>Gaz Naturel (-11 % déclassement)</option>
+              <option value="lp">Propane liquéfié (100 %)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Altitude (mètres)</span>
+            <input id="fr-alt" type="number" min="0" max="2500" step="100" value="200" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+        </div>
+
+        <label class="flex items-center gap-2 rounded border px-3 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+          <input id="fr-soft" type="checkbox" class="h-4 w-4 accent-[#C2410C]" />
+          <span class="font-semibold" style="color:var(--ink)">Démarreur progressif (Soft Starter / Inverter) — pic ramené à 1,5×</span>
+        </label>
+      </div>
+
+      <div class="lg:col-span-5 ui-card p-5 space-y-4">
+        <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase" style="color:var(--accent)">Puissance Recommandée</span>
+          <span id="fr-kva-badge" class="spec-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold">27.0 kVA</span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="fr-kw" class="font-display text-4xl font-extrabold tabular-nums" style="color:var(--ink)">21.6</span>
+            <span class="font-mono text-lg font-bold" style="color:var(--accent)">kW</span>
+          </div>
+          <p id="fr-class" class="mt-1 font-mono text-xs" style="color:var(--muted)">Classe conseillée : 22 kW + Inverseur ATS</p>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1 text-xs">
+          <a href="/chart/" class="ui-btn-primary px-3 py-1.5 font-mono font-bold">Comparatif 18 Modèles →</a>
+          <a href="/api/go?p=generac-guardian-22kw-7043" target="_blank" rel="sponsored nofollow noopener" class="rounded border px-3 py-1.5 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--accent)">Generac 22kW ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="Calculateurs complets & Tableau 18 modèles (English)"
+    pillar={{ title: 'Whole-House Standby kW Calculator', href: '/' }}
+    relatedTools={[
+      { title: '18-Model Standby Generator Dataset (CSV/JSON)', href: '/chart/', desc: 'Compare Generac, Kohler, Briggs & Stratton, Cummins & Champion.' },
+      { title: 'Transfer Switch & Load-Shedding Calculator', href: '/transfer-switch-sizing/', desc: '100A vs 200A ATS & automatic load management.' },
+    ]}
+  />
+
+  <script>
+    const runEl = document.getElementById('fr-run') as HTMLInputElement;
+    const motEl = document.getElementById('fr-motor') as HTMLInputElement;
+    const fuelEl = document.getElementById('fr-fuel') as HTMLSelectElement;
+    const altEl = document.getElementById('fr-alt') as HTMLInputElement;
+    const softEl = document.getElementById('fr-soft') as HTMLInputElement;
+
+    function calcFr() {
+      const runKw = Number(runEl?.value) || 9.0;
+      const motKw = Number(motEl?.value) || 4.0;
+      const mult = softEl?.checked ? 1.5 : 3.0;
+      const peakKw = runKw + Math.max(0, motKw * (mult - 1));
+      const altM = Math.max(0, Number(altEl?.value) || 0);
+      const altFactor = Math.max(0.7, 1 - (altM / 305) * 0.035);
+      const fuelFactor = fuelEl?.value === 'ng' ? 0.89 : 1.0;
+      const reqKw = Math.round((Math.max(runKw * 1.2, peakKw) / (altFactor * fuelFactor)) * 10) / 10;
+      const kva = Math.round((reqKw / 0.8) * 10) / 10;
+      const tiers = [10, 14, 18, 20, 22, 24, 26, 30, 38];
+      const tier = tiers.find((t) => t >= reqKw) || 38;
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('fr-kw', reqKw.toFixed(1));
+      set('fr-kva-badge', `${kva.toFixed(1)} kVA`);
+      set('fr-class', `Classe conseillée : ${tier} kW (${tier > 26 ? 'Refroidissement liquide' : 'Refroidissement air'})`);
+    }
+    [runEl, motEl, fuelEl, altEl, softEl].forEach((e) => { e?.addEventListener('input', calcFr); e?.addEventListener('change', calcFr); });
+    calcFr();
+  </script>
+</BaseLayout>

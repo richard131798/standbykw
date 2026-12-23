@@ -1,0 +1,99 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+
+const faqs = [
+  {
+    question: 'Is a 22kW generator big enough for a 3,000 sq ft house?',
+    answer: 'Yes, for a gas-heated 3,000 sq ft home with a single 3.5-ton or 4-ton central AC (especially with a soft starter) and gas stove/dryer. On Natural Gas (19.5 kW), a 22kW handles roughly 7–9 kW of running household loads plus AC startup. If you have dual central AC units or electric kitchen/laundry appliances, step up to 24kW–26kW with load shedding.',
+  },
+  {
+    question: 'When does a 3,000 sq ft house require a 30kW liquid-cooled generator?',
+    answer: 'A 3,000 sq ft all-electric home with electric heat pump auxiliary strips (10–15 kW), electric range, electric dryer, electric water heater, and a 5-ton AC exceeds 32 kW peak simultaneous demand. Unless you lock out the heat strips and shed 2–3 heavy 240V circuits with SMM modules on a 26kW unit, NEC 702 requires stepping up to a 30kW–38kW liquid-cooled unit.',
+  },
+  {
+    question: 'Does a 3,000 sq ft house need a 200A or 400A transfer switch?',
+    answer: 'Most 3,000 sq ft homes built since 1995 have a single 200A utility service panel and pair cleanly with a single 200A Service-Entrance Rated ATS. Newer luxury 3,000+ sq ft homes with 400A Class-320 split service (two 200A panels) require either Dual 200A SE-ATS units or backing up only the primary 200A panel.',
+  },
+];
+---
+
+<GuideArticleLayout
+  title="What Size Generator for a 3,000 Sq Ft House? (NEC 702)"
+  description="Exact NEC Article 702 load budgets for 3,000 sq ft homes: gas-heat single HVAC (22kW–24kW), dual HVAC (26kW), and all-electric heat pump (26kW + SMM vs 30kW)."
+  eyebrow="Residential Sizing Walkthrough · 3,000 Sq Ft"
+  summaryHeading="3,000 Sq Ft Sizing Verdict"
+  answerFirst="A gas-heated 3,000 sq ft home with one 4-ton central AC needs a 22kW to 24kW air-cooled generator (19.5kW–21.0kW on Natural Gas, $5,899–$6,899 hardware). A 3,000 sq ft home with dual HVAC zones or a 5-ton AC needs a 26kW unit (22.5kW–24.0kW NG, $6,649–$8,399). An all-electric 3,000 sq ft home with heat pump strips requires either a 26kW unit with 2–3 Smart Load-Shedding Modules or a 30kW liquid-cooled generator ($13,500+)."
+  authorSlug="graham-porter"
+  reviewerSlug="tessa-alvarez"
+  faqs={faqs}
+  faqHeading="3,000 Sq Ft Standby Generator FAQ"
+  relatedGuides={[
+    { title: 'Generac 22kW vs. 26kW Whole-House Generator', href: '/guides/generac-22kw-vs-26kw-whole-house-generator/', desc: 'Compare real NG kW, 100A vs 125A wire, and gas meter specs.' },
+    { title: 'Whole-House Generator for a 5-Ton AC & Soft Starter', href: '/guides/whole-house-generator-5-ton-ac-soft-starter/', desc: 'Cut 5-ton 134 LRA surge by 9.6 kW with a $350 soft starter.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Three Worked NEC 702 Load Budgets for a 3,000 Sq Ft House</h2>
+    <p>
+      Square footage alone only sets base lighting and receptacle demand (~3.3 kW continuous on a 3,000 sq ft home). What actually determines whether you spend $6,200 or $14,500 on hardware is heating fuel, AC tonnage/LRA, and resistive 240V appliances. Here are three verified NEC Article 702 load schedules at sea level on Natural Gas:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">3,000 Sq Ft Configuration</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Running kW</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Peak w/ Surge</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--accent)">Recommended Size</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">ATS &amp; Load Shedding</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono">
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">A. Gas Heat + 4-Ton AC (109 LRA) + Gas Appliances</td>
+            <td class="px-3 py-2">7.8 kW</td>
+            <td class="px-3 py-2">20.3 kW</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">24kW NG (21kW) or 22kW + Soft Start</td>
+            <td class="px-3 py-2 font-sans">200A SE-ATS · 0 SMM</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">B. Gas Heat + 5-Ton + 2.5-Ton Dual AC + Well Pump</td>
+            <td class="px-3 py-2">13.2 kW</td>
+            <td class="px-3 py-2">28.5 kW (18.9 w/ SS)</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">26kW Air-Cooled + Soft Starter</td>
+            <td class="px-3 py-2 font-sans">200A SE-ATS · 1 HVAC Relay</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">C. All-Electric (Heat Pump Aux + Range + Dryer + WH)</td>
+            <td class="px-3 py-2">31.7 kW</td>
+            <td class="px-3 py-2">44.2 kW</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">26kW + 3 SMMs OR 30kW Liquid-Cooled</td>
+            <td class="px-3 py-2 font-sans">200A SE-ATS · Lockout Aux Heat</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">How Smart Load-Shedding Keeps Most 3,000 Sq Ft Homes Under 26kW</h2>
+    <p>
+      In Scenario C above, raw connected load looks terrifying (31.7 kW continuous). Yet during a real winter outage, you do not run a 5.4 kW clothes dryer, 4.5 kW water heater, 4.0 kW oven, and 10 kW emergency heat strips at the exact same second. NEC Article 702.4(B)(2)(b) explicitly allows installing automatic load-shedding modules (SMM / HVAC relays) so a 24kW–26kW air-cooled unit stays 100% code-compliant without jumping to a $14,500 liquid-cooled generator:
+    </p>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong style="color:var(--ink)">Priority 1 (Never Shed):</strong> Refrigerators, lighting, Wi-Fi, sump/well pump, furnace or heat pump compressor (stage 1).</li>
+      <li><strong style="color:var(--ink)">Priority 2 (Delay 5 Minutes):</strong> Secondary AC zone and 4.5 kW electric water heater recover automatically once primary AC completes startup.</li>
+      <li><strong style="color:var(--ink)">Priority 3 (Shed During Peak / Lockout):</strong> Electric clothes dryer (5.4 kW), Level 2 EV charger (7.2 kW), and second-stage 10 kW auxiliary heat strips lock out whenever generator load crosses 85%.</li>
+    </ul>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Top Verified Models for a 3,000 Sq Ft Home (2026)</h2>
+    <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Gas-Heat 3,000 sq ft (Best Value):     Generac 24kW (7210) -> 21.0kW NG · 100A wire · $6,199-$6,899
+High-NG / Dual HVAC 3,000 sq ft:       Kohler 26RCA        -> 24.0kW NG · PowerBoost · $7,299-$8,399
+All-Electric Unmanaged 3,000+ sq ft:   Kohler 30RCLA       -> 27.0kW NG · 60 dB Liquid · $13,500-$15,800</pre>
+    <p>
+      Check live hardware pricing on the <a href="/api/go?p=generac-guardian-24kw-7210" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Generac 24kW (7210)</a>, <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Kohler 26RCA</a>, <a href="/api/go?p=briggs-powerprotect-26kw" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Briggs PowerProtect 26kW</a>, and <a href="/api/go?p=kohler-30rcla" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Kohler 30RCLA</a>, or plug your exact appliances into our <a href="/" class="font-semibold underline" style="color:var(--accent)">Whole-House Standby kW Calculator</a> and <a href="/transfer-switch-sizing/" class="font-semibold underline" style="color:var(--accent)">Transfer Switch &amp; Load-Shedding Calculator</a>.
+    </p>
+  </section>
+</GuideArticleLayout>

@@ -1,0 +1,278 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { AC_TONNAGE_TABLE, calculateAcLraSurge } from '../lib/sizing-engine';
+
+const defaultLra = calculateAcLraSurge({ lra: 134, baseRunningKw: 6.0, fuel: 'ng' });
+
+const lraMatrix = AC_TONNAGE_TABLE.filter((a) => a.tons > 0).map((a) => ({
+  ...a,
+  calc: calculateAcLraSurge({ lra: a.typicalLra, baseRunningKw: 5.0, fuel: 'ng' }),
+}));
+
+const faqs = [
+  {
+    question: 'Where do I find the LRA (Locked Rotor Amps) on my Central Air Conditioner?',
+    answer: 'Walk outside to the metal nameplate riveted on your outdoor AC condenser cabinet. Look for the line labeled "LRA" next to the compressor ratings (separate from RLA, which is Running Load Amps). A typical 3.5-ton condenser lists 85–98 LRA, a 4-ton lists 104–115 LRA, and a 5-ton single-stage unit lists 128–145 LRA.',
+  },
+  {
+    question: 'What is the difference between a soft starter and a hard-start kit for generators?',
+    answer: 'A cheap $35 hard-start kit adds a start capacitor that gives the compressor a harder torque kick, reducing start duration slightly but barely reducing peak inrush amps. A true electronic soft starter ($300–$420, such as Micro-Air EasyStart or Hyper Sure-Start) actively ramps compressor voltage over 0.8–1.2 seconds, cutting locked-rotor inrush amps by 60%–70%.',
+  },
+  {
+    question: 'Does an inverter or variable-speed central AC need a soft starter?',
+    answer: 'No. True variable-speed inverter condensers (such as Mitsubishi, Carrier Infinity Greenspeed, or Trane XV) already ramp compressor frequency electronically from zero and typically pull less than 15–20 amps on startup. Adding a third-party soft starter is only for single-stage or two-stage scroll compressors with high nameplate LRA.',
+  },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'StandbyKW Central AC LRA Surge & Soft-Starter Calculator',
+  description: 'Convert Central AC Locked Rotor Amps (LRA) at 240V into locked-rotor kVA, effective generator starting kW, soft-starter kW savings, and minimum standby generator tier.',
+  url: `${SITE.url}/ac-lra-surge-calculator/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'AC LRA Surge Calculator', item: `${SITE.url}/ac-lra-surge-calculator/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title="AC LRA Surge & Soft-Starter Generator Calculator"
+  description="Convert Central AC Locked Rotor Amps (LRA) at 240V to starting kW/kVA and measure how much generator kW an electronic soft starter saves."
+  jsonLd={[appLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-8 space-y-6">
+    <div class="space-y-2 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Locked-Rotor Inrush · 240V kVA · Soft Starter Factor</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Central AC LRA Starting Surge &amp; Soft-Starter Calculator
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Direct Rule:</strong> Multiply your outdoor condenser&apos;s <strong>LRA × 240V ÷ 1,000</strong> to get Locked-Rotor kVA. Without a soft starter, residential generators need roughly <strong>65%</strong> of that value in starting kW; with an electronic soft starter, effective starting demand drops to <strong>35%</strong>, saving <strong>9.6 kW</strong> on a 134 LRA 5-ton AC.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-6 ui-card p-5 space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Quick Tonnage Presets</span>
+          <div class="flex flex-wrap gap-1.5">
+            {AC_TONNAGE_TABLE.filter((a) => a.tons > 0).map((a) => (
+              <button
+                type="button"
+                data-lra-preset={a.typicalLra}
+                class="lra-preset spring-press rounded border px-2.5 py-1 font-mono font-bold cursor-pointer"
+                style={a.tons === 5 ? 'background:var(--accent-soft);border-color:var(--accent);color:var(--accent)' : 'background:var(--surface-alt);border-color:var(--border);color:var(--ink)'}
+              >
+                {a.tons}T ({a.typicalLra} LRA)
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Condenser LRA (Amps)</span>
+            <input id="ac-lra" type="number" min="25" max="200" step="1" value="134" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Base House Load (kW)</span>
+            <input id="ac-base" type="number" min="0" max="20" step="0.5" value="6.0" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Line Voltage</span>
+            <select id="ac-volts" class="w-full rounded border px-2.5 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="240" selected>240V Split-Phase (US)</option>
+              <option value="208">208V (Multi-Family)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Generator Fuel</span>
+            <select id="ac-fuel" class="w-full rounded border px-2.5 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="ng" selected>Natural Gas (NG)</option>
+              <option value="lp">Liquid Propane (LP)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 ui-card p-5 space-y-4">
+        <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase" style="color:var(--accent)">Starting Surge Breakdown</span>
+          <span id="ac-kva" class="slate-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold">{defaultLra.lockedRotorKva} kVA LRA</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded border p-3" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Standard Start (0.65×)</div>
+            <div id="ac-std-kw" class="mt-0.5 font-display text-2xl font-extrabold tabular-nums" style="color:var(--ink)">{defaultLra.standardStartKw} kW</div>
+            <div id="ac-std-tier" class="font-mono text-[10px]" style="color:var(--muted)">Min Gen Class: {defaultLra.minGeneratorKwStandard} kW</div>
+          </div>
+          <div class="rounded border p-3" style="background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 40%, transparent)">
+            <div class="font-mono text-[10px] uppercase" style="color:var(--accent)">With Soft Starter (0.35×)</div>
+            <div id="ac-soft-kw" class="mt-0.5 font-display text-2xl font-extrabold tabular-nums" style="color:var(--accent)">{defaultLra.softStarterStartKw} kW</div>
+            <div id="ac-soft-tier" class="font-mono text-[10px]" style="color:var(--ink)">Min Gen Class: {defaultLra.minGeneratorKwSoftStart} kW (~{defaultLra.softStarterPeakLraEst}A peak)</div>
+          </div>
+        </div>
+
+        <div id="ac-verdict" class="rounded border px-3.5 py-2.5 text-xs font-medium" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          Soft starter saves <strong>{defaultLra.kwSavedBySoftStarter} kW</strong> of peak surge and drops required standby class from <strong>{defaultLra.minGeneratorKwStandard} kW</strong> down to <strong>{defaultLra.minGeneratorKwSoftStart} kW</strong> — saving $2,000 to $7,000+ in hardware and gas piping.
+        </div>
+      </div>
+    </div>
+
+    <!-- Reference 2-Ton to 5-Ton LRA Table -->
+    <section class="space-y-3 pt-2">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">2-Ton to 5-Ton Central AC LRA Starting kW &amp; Soft-Starter Savings Table</h2>
+      <p class="text-sm" style="color:var(--muted)">
+        Baseline comparison assuming <strong>5.0 kW of continuous house load</strong> already running on Natural Gas when the AC thermostat calls for cooling. Installing a $350 soft starter on a 4-ton or 5-ton unit routinely prevents jumping from an air-cooled 22kW–26kW standby unit ($5,899–$7,399) to a 30kW liquid-cooled unit ($13,500+).
+      </p>
+      <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">AC Size</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Typical LRA</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Locked kVA</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Standard Start</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Soft-Starter</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">kW Saved</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">NG Class (Std → Soft)</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {lraMatrix.map((row) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+                <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">{row.label}</td>
+                <td class="px-3 py-2">{row.typicalLra} A</td>
+                <td class="px-3 py-2">{row.calc.lockedRotorKva} kVA</td>
+                <td class="px-3 py-2">{row.calc.standardStartKw} kW</td>
+                <td class="px-3 py-2 font-bold" style="color:var(--accent)">{row.calc.softStarterStartKw} kW</td>
+                <td class="px-3 py-2">-{row.calc.kwSavedBySoftStarter} kW</td>
+                <td class="px-3 py-2">{row.calc.minGeneratorKwStandard}kW → {row.calc.minGeneratorKwSoftStart}kW</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-xs space-y-1" style="color:var(--muted)">
+        <li><strong style="color:var(--ink)">Best High-Surge Air-Cooled Units:</strong> Compare <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Kohler 26RCA (PowerBoost 24kW NG)</a>, <a href="/api/go?p=generac-guardian-26kw-7291" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Generac Guardian 26kW (7291)</a>, <a href="/api/go?p=briggs-powerprotect-26kw" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Briggs PowerProtect 26kW</a>, and <a href="/api/go?p=generac-guardian-22kw-7043" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Generac 22kW (7043)</a>.</li>
+        <li><strong style="color:var(--ink)">Two-AC Homes:</strong> Wire AC load-management relays inside your 200A transfer switch so the two compressors stagger startup by 5 minutes rather than firing simultaneously.</li>
+        <li><strong style="color:var(--ink)">Voltage Sag Limit:</strong> Standard air-cooled residential alternators allow up to 35% temporary voltage dip during motor starting; exceeding that threshold trips HVAC contactors and digital thermostats.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3 pt-2" id="faq">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Central AC LRA &amp; Soft-Starter FAQ</h2>
+      <div class="space-y-2.5 text-sm">
+        {faqs.map((faq) => (
+          <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+            <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+            <p class="mt-2" style="color:var(--muted)">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="Run full whole-house NEC 702 & ATS checks"
+    pillar={{ title: 'Whole-House Standby kW Calculator', href: '/' }}
+    relatedTools={[
+      { title: '18-Model Standby Generator Spec Chart', href: '/chart/', desc: 'Compare real LP/NG ratings and PowerBoost motor-starting models.' },
+      { title: 'Generator Fuel Consumption Calculator', href: '/generator-fuel-consumption/', desc: 'Estimate NG CFH and 500-gal propane outage days.' },
+      { title: 'Transfer Switch & Load-Shedding Calculator', href: '/transfer-switch-sizing/', desc: 'Configure 200A SE-ATS and HVAC load-shed relays.' },
+    ]}
+    relatedGuides={[
+      { title: 'Whole-House Generator for a 5-Ton AC & Soft Starter', href: '/guides/whole-house-generator-5-ton-ac-soft-starter/', desc: 'Complete walkthrough of 134 LRA 5-ton starting math and soft-starter ROI.' },
+      { title: 'Generac 26kW vs. Kohler 26RCA Comparison', href: '/guides/generac-26kw-vs-kohler-26rca/', desc: 'Head-to-head motor-starting performance and 24kW vs 22.5kW NG edge.' },
+    ]}
+  />
+
+  <script>
+    import { calculateAcLraSurge, type FuelSource } from '../lib/sizing-engine';
+
+    const $ = (id: string) => document.getElementById(id);
+    const lraEl = $('ac-lra') as HTMLInputElement;
+    const baseEl = $('ac-base') as HTMLInputElement;
+    const voltsEl = $('ac-volts') as HTMLSelectElement;
+    const fuelEl = $('ac-fuel') as HTMLSelectElement;
+
+    function recalc() {
+      const fuel: FuelSource = fuelEl.value === 'lp' ? 'lp' : 'ng';
+      const r = calculateAcLraSurge({
+        lra: Number(lraEl.value) || 134,
+        voltageV: Number(voltsEl.value) || 240,
+        baseRunningKw: Number(baseEl.value) || 6.0,
+        fuel,
+      });
+      const set = (id: string, v: string) => { const el = $(id); if (el) el.textContent = v; };
+      set('ac-kva', `${r.lockedRotorKva} kVA LRA`);
+      set('ac-std-kw', `${r.standardStartKw} kW`);
+      set('ac-std-tier', `Min ${fuel.toUpperCase()} Class: ${r.minGeneratorKwStandard} kW (peak ${r.totalPeakStandardKw} kW)`);
+      set('ac-soft-kw', `${r.softStarterStartKw} kW`);
+      set('ac-soft-tier', `Min ${fuel.toUpperCase()} Class: ${r.minGeneratorKwSoftStart} kW (~${r.softStarterPeakLraEst}A peak)`);
+      const vEl = $('ac-verdict');
+      if (vEl) {
+        vEl.textContent = r.dropsGeneratorTier
+          ? `Soft starter saves ${r.kwSavedBySoftStarter} kW of peak surge and drops required standby class from ${r.minGeneratorKwStandard} kW down to ${r.minGeneratorKwSoftStart} kW.`
+          : `Soft starter saves ${r.kwSavedBySoftStarter} kW of peak surge, keeping your ${r.minGeneratorKwSoftStart} kW generator inside a comfortable voltage-dip margin with zero light flicker.`;
+      }
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.lra-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lraEl.value = btn.dataset.lraPreset || '134';
+        document.querySelectorAll<HTMLButtonElement>('.lra-preset').forEach((b) => {
+          b.style.background = 'var(--surface-alt)';
+          b.style.borderColor = 'var(--border)';
+          b.style.color = 'var(--ink)';
+        });
+        btn.style.background = 'var(--accent-soft)';
+        btn.style.borderColor = 'var(--accent)';
+        btn.style.color = 'var(--accent)';
+        recalc();
+      });
+    });
+
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('lra')) lraEl.value = sp.get('lra')!;
+      if (sp.get('base')) baseEl.value = sp.get('base')!;
+      if (sp.get('fuel') === 'lp' || sp.get('fuel') === 'ng') fuelEl.value = sp.get('fuel')!;
+    } catch {}
+
+    [lraEl, baseEl, voltsEl, fuelEl].forEach((el) => {
+      el?.addEventListener('input', recalc);
+      el?.addEventListener('change', recalc);
+    });
+    recalc();
+  </script>
+</BaseLayout>

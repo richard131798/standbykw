@@ -1,0 +1,113 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+
+const faqs = [
+  {
+    question: 'Why does a standby generator produce less kW on Natural Gas than on Propane?',
+    answer: 'Liquid Propane vapor carries roughly 2,500 BTU per cubic foot compared to 1,000 BTU per cubic foot for Natural Gas. In a naturally aspirated V-twin engine with fixed cylinder displacement, Natural Gas displaces slightly more intake air per unit of fuel energy, cutting peak shaft torque and reducing generator kW output by 5.6% to 13.5%.',
+  },
+  {
+    question: 'Is Natural Gas or Propane better for long multi-day hurricane or ice storm outages?',
+    answer: 'Utility Natural Gas wins on convenience and cost (~$75–$85 per 24 hours at 50% load on a 22kW unit) with zero refueling trucks needed. Buried 500-gallon or 1,000-gallon Propane tanks win on full nameplate kW (+10% to +13.5% output) and off-grid independence if earthquakes or extreme grid failures interrupt municipal gas pressure.',
+  },
+  {
+    question: 'Can I convert a Generac or Kohler standby generator between Propane and Natural Gas later?',
+    answer: 'Yes. Modern residential air-cooled standby units from Generac, Kohler, Briggs & Stratton, Cummins, and Champion include a field-convertible fuel selector lever or orifice kit inside the airbox so a technician can switch between LP vapor and NG in under 15 minutes.',
+  },
+];
+---
+
+<GuideArticleLayout
+  title="Natural Gas vs. Propane Standby Generator Derating (2026)"
+  description="Why standby generators lose 5.6%–13.5% kW on Natural Gas vs. Propane, 500-gal tank runtime math (80% fill), 24-hour outage fuel costs, and gas meter CFH rules."
+  eyebrow="Fuel Engineering · NG Derating & Propane Autonomy"
+  summaryHeading="NG vs. Propane Engineering Verdict"
+  answerFirst="Use utility Natural Gas if it is already piped to your house: fuel costs are roughly half of propane ($79 vs. $171 per 24 hours at 50% load on a 22kW unit) and you never wait on delivery trucks during a 7-day storm, provided you size against the derated NG rating (e.g., 19.5kW on a 22kW unit) and confirm a 400–425 CFH gas meter. Choose a 500-gallon (400 usable gal) or 1,000-gallon Propane tank where NG is unavailable or when you need full 26kW nameplate output."
+  authorSlug="graham-porter"
+  reviewerSlug="tessa-alvarez"
+  faqs={faqs}
+  faqHeading="Natural Gas vs. Propane Generator FAQ"
+  relatedGuides={[
+    { title: 'Generac 26kW vs. Kohler 26RCA Showdown', href: '/guides/generac-26kw-vs-kohler-26rca/', desc: 'Compare 22.5kW NG vs. 24.0kW NG output on 26kW air-cooled models.' },
+    { title: 'What Size Generator for a 3,000 Sq Ft House?', href: '/guides/what-size-generator-for-3000-sq-ft-house/', desc: 'See how NG derating shifts 3,000 sq ft homes from 22kW to 24kW–26kW.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Exact NG vs. LP Output Drop Across Popular 2026 Models</h2>
+    <p>
+      Never size a Natural Gas installation off the headline kW number printed on the marketing brochure. Every air-cooled model derates differently depending on cylinder compression and carburetor/mixer geometry:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Model</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">LP Rating</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--accent)">NG Rating</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">NG Drop</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">50% Burn (LP / NG)</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono">
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Generac 14kW (7225)</td>
+            <td class="px-3 py-2">14.0 kW</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">14.0 kW</td>
+            <td class="px-3 py-2">0.0%</td>
+            <td class="px-3 py-2">1.72 GPH / 160 CFH</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Generac 22kW (7043)</td>
+            <td class="px-3 py-2">22.0 kW</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">19.5 kW</td>
+            <td class="px-3 py-2">-11.4%</td>
+            <td class="px-3 py-2">2.53 GPH / 228 CFH</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Generac 26kW (7291)</td>
+            <td class="px-3 py-2">26.0 kW</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">22.5 kW</td>
+            <td class="px-3 py-2">-13.5%</td>
+            <td class="px-3 py-2">2.67 GPH / 239 CFH</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Kohler 26RCA</td>
+            <td class="px-3 py-2">26.0 kW</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">24.0 kW</td>
+            <td class="px-3 py-2">-7.7%</td>
+            <td class="px-3 py-2">2.60 GPH / 252 CFH</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Briggs PowerProtect 26kW</td>
+            <td class="px-3 py-2">26.0 kW</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">24.0 kW</td>
+            <td class="px-3 py-2">-7.7%</td>
+            <td class="px-3 py-2">2.75 GPH / 250 CFH</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Propane Tank Sizing, 80% Fill Limit &amp; Winter Vaporization</h2>
+    <p>
+      Propane tanks are never filled to 100% because liquid propane expands significantly when ambient temperatures rise. Under NFPA 58 rules, a 500-gallon tank holds 400 usable gallons, and a 1,000-gallon tank holds 800 usable gallons. Beyond total runtime hours, cold-climate homeowners must check winter vaporization rate:
+    </p>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong style="color:var(--ink)">Why 250-Gallon Tanks Fail in January:</strong> At 0°F outdoor temperature with 30% fuel remaining, a 250-gallon aboveground tank can only vaporize roughly 140,000–170,000 BTU/hr. A 22kW generator asking for 320,000 BTU/hr at peak load will frost over the regulator and shut down on under-frequency fault.</li>
+      <li><strong style="color:var(--ink)">500-Gallon Sweet Spot:</strong> A single 500-gallon tank delivers roughly 150–160 hours (6.2–6.7 days) at 50% load on a 22kW–26kW generator and sustains vaporization down to sub-zero nights when kept above 40% fill before storm season.</li>
+      <li><strong style="color:var(--ink)">Natural Gas Pipe Rule:</strong> Dedicated 1-1/4 inch black iron pipe (or 2 PSI elevated pressure line with a dedicated secondary regulator 6–10 ft before the generator) prevents starving the engine during AC startup.</li>
+    </ul>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">24-Hour Outage Fuel Cost Formula &amp; Model Picks</h2>
+    <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">22kW @ 50% Load (24 hrs):
+- Natural Gas: 228 CFH × 24 hrs = 54.7 therms × $1.45/therm = $79.34 / day
+- Propane:     2.53 GPH × 24 hrs = 60.7 gal   × $2.85/gal   = $173.05 / day</pre>
+    <p>
+      For zero Natural Gas derating in smaller 1,800–2,200 sq ft homes, inspect the <a href="/api/go?p=generac-guardian-14kw-7225" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Generac 14kW (7225, full 14kW NG)</a>. For maximum NG output in large homes, compare the <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Kohler 26RCA (24kW NG)</a> and <a href="/api/go?p=briggs-powerprotect-26kw" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Briggs PowerProtect 26kW (24kW NG)</a>, or test custom fuel prices and tank sizes in our <a href="/generator-fuel-consumption/" class="font-semibold underline" style="color:var(--accent)">Generator Fuel Consumption Calculator</a>.
+    </p>
+  </section>
+</GuideArticleLayout>

@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = String((SITE as any).lastUpdated || `${SITE.year}-12-23`);
+const hasAffiliateDisclosure =
+  SITE.monetization === 'affiliate' ||
+  SITE.monetization === 'hybrid' ||
+  !['ads', 'leadgen'].includes(String(SITE.monetization));
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: `${SITE.url}/privacy/` },
+  ],
+};
+---
+<BaseLayout
+  title={`Privacy Policy | ${SITE.name}`}
+  description={`Privacy Policy for ${SITE.name}: 100% browser-local execution, zero account or payment collection, affiliate & optional ad disclosures, and user data rights.`}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--muted)">
+    <header class="border-b pb-6 space-y-2" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">Privacy &amp; Data Protection</p>
+      <h1 class="font-display text-3xl font-bold tracking-tight" style="color:var(--ink)">Privacy Policy</h1>
+      <p class="text-xs">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">1. Zero-Account, Client-Side Overview</h2>
+      <p>
+        {SITE.name} (<strong style="color:var(--ink)">{SITE.domain}</strong>) is a <strong style="color:var(--ink)">100% free, browser-local engineering and utility site</strong>. We do not offer user accounts, do not collect payment or billing information, and process core calculations and exports directly inside your browser. For a plain-English tool-by-tool breakdown, see{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--accent)">How We Handle Your Data</a>. Contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> for any privacy request.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">2. Scope of Data Processed &amp; Purposes of Use</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong style="color:var(--ink)">Local Browser Inputs &amp; Preferences (Not Uploaded):</strong> Values entered into our calculators and local preferences (such as theme selection or saved drafts) stay inside your browser&apos;s <code class="font-mono">localStorage</code> / <code class="font-mono">sessionStorage</code> and are never uploaded to our servers or used to train AI models.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Zero Account or Financial Collection:</strong> {SITE.name} never asks for account signups, passwords, credit card numbers, or billing addresses.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Operational Telemetry &amp; Usage Analytics:</strong> We collect anonymized page views, aggregate tool interaction counts, outbound <code class="font-mono">/api/go</code> partner click counts, referral sources, and JavaScript error telemetry to keep calculators accurate, fast, and reliable.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Voluntary Support Communications:</strong> If you email{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> to report a bug, edge case, or specification correction, we use your email solely to respond to your inquiry.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">3. Data Storage &amp; Retention Periods</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong style="color:var(--ink)">Local Browser Storage:</strong> Calculator inputs and preferences remain solely on your device (<strong style="color:var(--ink)">0 bytes</strong> stored on our servers) until you clear browser data or reset the tool.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">First-Party Event &amp; Error Logs:</strong> Raw anonymized telemetry rows stored on Cloudflare D1 are retained for up to <strong style="color:var(--ink)">180 days</strong>; aggregated non-identifying totals may be kept longer for trend analysis.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Voluntary Support Emails:</strong> Retained for up to <strong style="color:var(--ink)">24 months</strong> after resolution unless you request earlier deletion.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">4. Affiliate Partners, Optional Display Ads &amp; Infrastructure</h2>
+      <p>
+        We <strong style="color:var(--ink)">never sell or rent</strong> your personal information. Minimal technical metadata interacts only with vetted infrastructure, analytics, and reader-support partners:
+      </p>
+      <ul class="list-disc pl-5 space-y-2">
+        {hasAffiliateDisclosure && (
+          <li>
+            <strong style="color:var(--ink)">Amazon Associates &amp; Affiliate Links:</strong> <strong style="color:var(--ink)">As an Amazon Associate I earn from qualifying purchases.</strong> When you click an outbound partner link routed via <code class="font-mono">/api/go</code>, the destination retailer (such as Amazon) may set a referral cookie on its domain under its own privacy notice to attribute qualifying purchases.
+          </li>
+        )}
+        <li>
+          <strong style="color:var(--ink)">Optional Contextual Display Advertising:</strong> {SITE.name} may display optional third-party advertisements (such as Google AdSense). Advertising networks may use cookies or non-identifying signals to serve or cap ads. You may opt out of personalized Google advertising at{' '}
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" class="font-semibold underline" style="color:var(--accent)">adssettings.google.com</a>{' '}
+          or via <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" class="font-semibold underline" style="color:var(--accent)">aboutads.info</a>.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Cloudflare Edge &amp; First-Party Telemetry:</strong> Cloudflare hosts our static assets, executes edge redirects for <code class="font-mono">/api/go</code>, and stores anonymized first-party usage and error counters (<code class="font-mono">/api/track</code> and <code class="font-mono">/api/m</code>) without recording calculator inputs or session videos.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">5. Cookies &amp; Browser Opt-Out Controls</h2>
+      <p>
+        You may block cookies or clear <code class="font-mono">localStorage</code> in your browser settings at any time. Every core calculator, chart, and CSV/JSON export on {SITE.name} continues to run at full functionality with cookies disabled.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">6. User Data Rights (GDPR, UK GDPR &amp; CCPA/CPRA)</h2>
+      <p>
+        Under applicable data protection laws, you may request:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong style="color:var(--ink)">Access</strong> to any voluntary personal correspondence we hold about you;</li>
+        <li><strong style="color:var(--ink)">Correction</strong> or <strong style="color:var(--ink)">Deletion</strong> of support emails you have sent us;</li>
+        <li><strong style="color:var(--ink)">Data Portability</strong> of your correspondence in a machine-readable format;</li>
+        <li><strong style="color:var(--ink)">Opt-Out</strong> of non-essential analytics or personalized ads via browser settings; and</li>
+        <li><strong style="color:var(--ink)">Non-Discrimination</strong> when exercising your privacy rights.</li>
+      </ul>
+      <p>
+        <strong style="color:var(--ink)">How to Exercise Your Rights:</strong> Email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> with the subject line <em>&quot;Privacy Data Request&quot;</em>. After verifying your email address, we will respond within <strong style="color:var(--ink)">14–30 calendar days</strong> at no charge.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">7. Children&apos;s Privacy &amp; Policy Updates</h2>
+      <p>
+        {SITE.name} is not directed at children under 13 (or 16 in the EEA), and we do not knowingly collect personal data from children. Updates to this Privacy Policy will be posted on this page with an updated effective date.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,305 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import XinyuanDatasetBlock from '../components/XinyuanDatasetBlock.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import { SITE } from '../config/site';
+import { GENERATOR_MODELS } from '../lib/models-data';
+import { DERATING_MATRIX_ROWS } from '../lib/sizing-engine';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '18-Model Standby Generator Spec Chart', item: `${SITE.url}/chart/` },
+  ],
+};
+
+const datasetLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'StandbyKW 18-Model Residential Standby Generator Specification Dataset (2026)',
+  description:
+    'Verified 2026 residential whole-house standby generator dataset covering 18 air-cooled and liquid-cooled models from Generac, Kohler, Briggs & Stratton, Cummins, and Champion (10kW to 30kW) with LP kW, Natural Gas derated kW, 240V amps, 50%-load fuel consumption (GPH/CFH), dB sound rating, ATS bundle, street price, and engineering trade-offs.',
+  url: `${SITE.url}/chart/`,
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  isAccessibleForFree: true,
+  datePublished: '2026-12-23',
+  dateModified: '2026-12-23',
+  creator: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  variableMeasured: [
+    'Liquid Propane Rated Output (kW)',
+    'Natural Gas Derated Output (kW)',
+    '240V Continuous Amperage (LP / NG)',
+    '50% Load Fuel Burn (GPH LP / CFH NG)',
+    'Cooling Architecture (Air-Cooled / Liquid-Cooled)',
+    'Sound Pressure Level at 23 ft (dB)',
+  ],
+  keywords: [
+    'standby generator comparison chart',
+    'Generac vs Kohler vs Briggs specs',
+    'natural gas derated kW table',
+    'standby generator fuel consumption CFH GPH',
+  ],
+};
+
+const itemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '18 Verified Residential Standby Generators (2026)',
+  numberOfItems: GENERATOR_MODELS.length,
+  itemListElement: GENERATOR_MODELS.map((m, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: `${m.brand} ${m.model} (${m.lpKw}kW LP / ${m.ngKw}kW NG)`,
+  })),
+};
+
+const chartFaqs = [
+  {
+    question: 'Which 26kW air-cooled standby generator delivers the most power on Natural Gas?',
+    answer: 'Both the Kohler 26RCA and Briggs & Stratton PowerProtect 26kW deliver 24.0 kW (100.0A @ 240V) on Natural Gas, outperforming the Generac Guardian 26kW (7291) at 22.5 kW (93.8A) on Natural Gas by 1.5 kW.',
+  },
+  {
+    question: 'Why does the Kohler 30RCLA cost roughly twice as much as 26kW air-cooled models?',
+    answer: 'The Kohler 30RCLA ($13,500–$15,800) uses an 1,800-RPM liquid-cooled automotive-style engine operating at 60 dB rather than a 3,600-RPM air-cooled V-twin (65–67 dB). It is built for 4,000+ sq ft estates, dual central HVAC zones, and long multi-day outages with lower mechanical wear.',
+  },
+  {
+    question: 'Can I download the 18-model standby generator table for contractor bids?',
+    answer: 'Yes. Both the 18-Model Standby Generator Dataset and the NG/LP Altitude Derating Matrix include instant client-side CSV and JSON download buttons with zero signup.',
+  },
+];
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: chartFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+
+const modelRows = GENERATOR_MODELS.map((m) => ({
+  model: `${m.brand} ${m.model}`,
+  lpNg: `${m.lpKw}kW / ${m.ngKw}kW`,
+  amps: `${m.amps240LP}A / ${m.amps240NG}A`,
+  cooling: m.coolingType,
+  fuel50: `${m.fuelHalfLoadGph} GPH / ${m.fuelHalfLoadCfh} CFH`,
+  ats: m.atsIncluded,
+  db: `${m.soundDb} dB`,
+  price: m.priceRange,
+  tradeoff: m.honestTradeoff,
+}));
+
+const derateRows = DERATING_MATRIX_ROWS.map((r) => ({
+  tier: r.label,
+  lp: `${r.lpKw.toFixed(1)} kW`,
+  ng: `${r.ngKw.toFixed(1)} kW`,
+  loss: `-${r.ngLossPct.toFixed(1)}%`,
+  alt5k: `${r.alt5000NgKw.toFixed(1)} kW`,
+  fit: r.typicalHome,
+}));
+---
+
+<BaseLayout
+  title="18-Model Standby Generator Spec Chart (2026)"
+  description="Filter and compare 18 residential standby generators (10kW–30kW) by LP/NG kW, 240V amps, 50%-load fuel burn, cooling type, ATS bundle, and trade-offs."
+  jsonLd={[datasetLd, itemListLd, faqLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-7 pb-4 space-y-5">
+    <div class="space-y-2 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Structured Spec Dataset · 18 Verified Models · 2026</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        18-Model Standby Generator Comparison Chart (10kW to 30kW)
+      </h1>
+      <p class="max-w-3xl text-sm leading-relaxed" style="color:var(--muted)">
+        Filter Generac Guardian, Kohler RCA/RCLA, Briggs &amp; Stratton PowerProtect, Cummins QuietConnect, and Champion Home Standby units by brand, Natural Gas kW output, and air-cooled vs. liquid-cooled architecture. Need to calculate your home&apos;s NEC 702 peak load first? Use the{' '}
+        <a href="/" class="font-semibold underline" style="color:var(--accent)">Whole-House Standby kW Calculator</a> or check{' '}
+        <a href="/generator-fuel-consumption/" class="font-semibold underline" style="color:var(--accent)">Fuel Burn &amp; 500-Gal Propane Runtime</a>.
+      </p>
+    </div>
+
+    <!-- Interactive Filter Controls -->
+    <div class="ui-card p-4 flex flex-wrap items-end gap-3 text-xs">
+      <label class="block space-y-1">
+        <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Brand</span>
+        <select id="flt-brand" class="rounded border px-2.5 py-1.5 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          <option value="all">All 5 Brands (18)</option>
+          <option value="Generac">Generac (6)</option>
+          <option value="Kohler">Kohler (5)</option>
+          <option value="Briggs & Stratton">Briggs &amp; Stratton (3)</option>
+          <option value="Cummins">Cummins (1)</option>
+          <option value="Champion">Champion (3)</option>
+        </select>
+      </label>
+      <label class="block space-y-1">
+        <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Cooling Type</span>
+        <select id="flt-cooling" class="rounded border px-2.5 py-1.5 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          <option value="all">All Cooling</option>
+          <option value="Air-Cooled">Air-Cooled (17)</option>
+          <option value="Liquid-Cooled">Liquid-Cooled (1)</option>
+        </select>
+      </label>
+      <label class="block space-y-1">
+        <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Min Natural Gas kW</span>
+        <select id="flt-min-ng" class="rounded border px-2.5 py-1.5 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          <option value="0">Any NG kW (9kW+)</option>
+          <option value="14">14+ kW NG</option>
+          <option value="18">18+ kW NG</option>
+          <option value="21">21+ kW NG</option>
+          <option value="24">24+ kW NG</option>
+        </select>
+      </label>
+      <div class="ml-auto font-mono text-xs font-bold" style="color:var(--accent)">
+        Showing <span id="flt-count">18</span> / 18 Models
+      </div>
+    </div>
+
+    <!-- Interactive 18-Model Live Pricing & Filterable Cards -->
+    <div id="chart-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+      {GENERATOR_MODELS.map((m) => (
+        <article
+          data-model-card="1"
+          data-brand={m.brand}
+          data-cooling={m.coolingType}
+          data-ng={m.ngKw}
+          class="ui-card p-4 flex flex-col justify-between gap-3"
+        >
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="spec-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold">{m.coolingType}</span>
+              <span class="font-mono font-bold" style="color:var(--ink)">{m.priceRange}</span>
+            </div>
+            <div>
+              <h2 class="font-display text-sm font-bold" style="color:var(--ink)">{m.brand} {m.model}</h2>
+              <p class="font-mono text-[11px] mt-0.5" style="color:var(--accent)">
+                {m.lpKw}kW LP ({m.amps240LP}A) · {m.ngKw}kW NG ({m.amps240NG}A)
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 font-mono text-[10px] pt-1" style="color:var(--muted)">
+              <span>50% LP: <strong style="color:var(--ink)">{m.fuelHalfLoadGph} GPH</strong></span>
+              <span>50% NG: <strong style="color:var(--ink)">{m.fuelHalfLoadCfh} CFH</strong></span>
+              <span>Sound: <strong style="color:var(--ink)">{m.soundDb} dB</strong></span>
+              <span>Warranty: <strong style="color:var(--ink)">{m.warranty}</strong></span>
+            </div>
+            <p class="text-[11px] leading-snug" style="color:var(--muted)">
+              <strong style="color:var(--ink)">Best for:</strong> {m.bestFor}. {m.honestTradeoff}
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2.5 border-t" style="border-color:var(--border)">
+            <span class="font-mono text-[10px]" style="color:var(--muted)">{m.atsIncluded}</span>
+            <a
+              href={`/api/go?p=${m.slug}`}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class="ui-btn-primary px-3 py-1 font-mono text-[11px] font-bold"
+            >
+              Check Price →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Structured CSV/JSON Exportable Dataset Tables -->
+  <div id="models" class="scroll-mt-14">
+    <XinyuanDatasetBlock
+      datasetId="standbykw-18-model-generator-specs-2026"
+      title="Complete 18-Model Standby Generator Specification Table (CSV / JSON)"
+      asOfDate="2026-12-23"
+      proseSummary="Across 18 residential standby generators verified as of December 2026, 22kW–26kW air-cooled units cost $5,199 to $8,399 for hardware and deliver 19.5 kW to 24.0 kW on Natural Gas at 65–67 dB. Kohler 26RCA and Briggs PowerProtect 26kW lead air-cooled Natural Gas output at 24.0 kW (100A), while Kohler 30RCLA delivers 27.0 kW NG at 60 dB with liquid cooling ($13,500–$15,800)."
+      methodology="Compiled from manufacturer specification sheets and NEC 702 residential installation manuals. Every row separates LP vs. NG continuous kW, 240V amperage, half-load fuel burn (GPH/CFH), ATS inclusion, and practical trade-offs."
+      columns={[
+        { key: 'model', label: 'Brand & Model' },
+        { key: 'lpNg', label: 'LP / NG kW' },
+        { key: 'amps', label: '240V Amps (LP/NG)' },
+        { key: 'cooling', label: 'Cooling' },
+        { key: 'fuel50', label: '50% Load Fuel' },
+        { key: 'ats', label: 'Transfer Switch' },
+        { key: 'db', label: 'Sound' },
+        { key: 'price', label: 'Street Price' },
+        { key: 'tradeoff', label: 'Honest Trade-off' },
+      ]}
+      rows={modelRows}
+      sources={[
+        { label: 'NFPA 70 (NEC Article 702 Optional Standby Systems)', url: 'https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70' },
+      ]}
+    />
+  </div>
+
+  <XinyuanDatasetBlock
+    datasetId="standbykw-ng-lp-altitude-derating-2026"
+    title="Natural Gas vs. Propane & 5,000-ft Altitude Derating Reference"
+    asOfDate="2026-12-23"
+    proseSummary="Natural Gas reduces rated standby capacity by 5.6% to 13.5% on air-cooled engines compared to Liquid Propane. At 5,000 ft elevation (-17.5% atmospheric density loss), a 22kW LP generator running Natural Gas drops to 16.1 kW real site output and a 26kW Generac drops to 18.6 kW."
+    methodology="Altitude derating applies -3.5% per 1,000 ft above sea level per standard naturally aspirated engine derating curves."
+    columns={[
+      { key: 'tier', label: 'Standby Class' },
+      { key: 'lp', label: 'LP Rating' },
+      { key: 'ng', label: 'NG Rating' },
+      { key: 'loss', label: 'NG Derate' },
+      { key: 'alt5k', label: 'NG @ 5,000 ft' },
+      { key: 'fit', label: 'Typical Fit' },
+    ]}
+    rows={derateRows}
+  />
+
+  <!-- Dataset FAQ -->
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pb-8 space-y-3" id="faq">
+    <h2 class="font-display text-lg font-bold" style="color:var(--ink)">18-Model Dataset &amp; Derating FAQ</h2>
+    <div class="space-y-2.5 text-sm">
+      {chartFaqs.map((faq) => (
+        <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+          <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+          <p class="mt-2" style="color:var(--muted)">{faq.answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <TopicClusterLinks
+    heading="Run your exact load, LRA surge, or fuel-burn calculation"
+    pillar={{ title: 'Whole-House Standby kW Calculator', href: '/' }}
+    relatedTools={[
+      { title: 'Generator Fuel Consumption & Tank Runtime', href: '/generator-fuel-consumption/', desc: 'Compare 50%/100% NG CFH, LP GPH, and 250/500/1000-gal propane outage days.' },
+      { title: 'AC LRA Surge & Soft-Starter Calculator', href: '/ac-lra-surge-calculator/', desc: 'Calculate 2-ton to 5-ton locked-rotor starting kW and soft-starter savings.' },
+      { title: 'Transfer Switch & Load-Shedding Calculator', href: '/transfer-switch-sizing/', desc: 'Size 100A vs. 200A ATS, copper feeder AWG, and NEC 702 SMM modules.' },
+    ]}
+    relatedGuides={[
+      { title: 'Generac 22kW vs. 26kW Whole-House Generator', href: '/guides/generac-22kw-vs-26kw-whole-house-generator/', desc: '19.5kW vs 22.5kW NG output, 125A feeder wire, and meter capacity differences.' },
+      { title: 'Generac 26kW vs. Kohler 26RCA Showdown', href: '/guides/generac-26kw-vs-kohler-26rca/', desc: 'Hydraulic lifters, PowerBoost surge, 24kW NG edge, and 5-year service cost.' },
+    ]}
+  />
+
+  <script>
+    const brandSel = document.getElementById('flt-brand') as HTMLSelectElement | null;
+    const coolSel = document.getElementById('flt-cooling') as HTMLSelectElement | null;
+    const ngSel = document.getElementById('flt-min-ng') as HTMLSelectElement | null;
+    const countEl = document.getElementById('flt-count');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-model-card]'));
+
+    function applyFilters() {
+      const b = brandSel?.value || 'all';
+      const c = coolSel?.value || 'all';
+      const minNg = Number(ngSel?.value || 0);
+      let shown = 0;
+      cards.forEach((card) => {
+        const matchB = b === 'all' || card.dataset.brand === b;
+        const matchC = c === 'all' || card.dataset.cooling === c;
+        const matchNg = Number(card.dataset.ng || 0) >= minNg;
+        const ok = matchB && matchC && matchNg;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      if (countEl) countEl.textContent = String(shown);
+    }
+
+    [brandSel, coolSel, ngSel].forEach((el) => el?.addEventListener('change', applyFilters));
+  </script>
+</BaseLayout>

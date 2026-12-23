@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import { SITE } from '../../config/site';
+
+const guides = [
+  {
+    slug: 'generac-22kw-vs-26kw-whole-house-generator',
+    title: 'Generac 22kW vs. 26kW Whole-House Generator: NG Derating, Gas Meter & Wire Cost',
+    tag: 'Model Showdown',
+    readTime: '6 min read',
+    summary: 'Side-by-side comparison of Generac Guardian 7043 (19.5kW NG) vs. 7291 (22.5kW NG), 100A vs. 125A feeder wire, gas meter CFH jump, and when the $800 hardware step-up actually pays off.',
+  },
+  {
+    slug: 'generac-26kw-vs-kohler-26rca',
+    title: 'Generac 26kW vs. Kohler 26RCA: 22.5kW vs. 24kW Natural Gas & Engine Durability',
+    tag: 'Flagship Comparison',
+    readTime: '7 min read',
+    summary: 'Audits the two top 26kW air-cooled units on Natural Gas output (24.0kW vs. 22.5kW), hydraulic valve lifters vs. 25-hour valve lash checks, PowerBoost motor starting, and dealer service.',
+  },
+  {
+    slug: 'what-size-generator-for-3000-sq-ft-house',
+    title: 'What Size Generator for a 3,000 Sq Ft House? NEC 702 Worked Budgets',
+    tag: 'Sizing Walkthrough',
+    readTime: '6 min read',
+    summary: 'Three exact NEC Article 702 load schedules for 3,000 sq ft homes: gas heat + 4-ton AC (22kW–24kW), dual HVAC + 5-ton AC (26kW), and all-electric heat pump (26kW + SMM vs. 30kW liquid-cooled).',
+  },
+  {
+    slug: 'natural-gas-vs-propane-standby-generator-derating',
+    title: 'Natural Gas vs. Propane Standby Generator Derating, Tank Runtime & Fuel Cost',
+    tag: 'Fuel Engineering',
+    readTime: '6 min read',
+    summary: 'Why Natural Gas cuts air-cooled kW by 5.6% to 13.5%, how 80%-fill 500-gallon propane tanks deliver 155–165 outage hours, and 1-1/4 inch gas pipe sizing at 350 CFH.',
+  },
+  {
+    slug: 'whole-house-generator-5-ton-ac-soft-starter',
+    title: 'Whole-House Generator for a 5-Ton AC: 134 LRA Surge & Soft-Starter Sizing Math',
+    tag: 'HVAC Surge Math',
+    readTime: '6 min read',
+    summary: 'Worked 240V locked-rotor math showing how a $350 electronic soft starter drops 5-ton AC starting load from 20.9 kW to 11.3 kW and saves $2,000–$7,000 on generator class.',
+  },
+];
+
+const faqs = [
+  {
+    question: 'Which StandbyKW guide should I read first before getting dealer quotes?',
+    answer: 'Start with the 3,000 sq ft NEC 702 walkthrough to see how continuous loads and AC starting surge stack up, then run your exact panel and condenser LRA in our homepage kW calculator before comparing Generac 22kW vs. 26kW or Kohler 26RCA.',
+  },
+  {
+    question: 'Are all StandbyKW generator guides audited against NEC 702 and factory spec sheets?',
+    answer: 'Yes. Every guide is authored by Graham Porter and reviewed by Tessa Alvarez against published 2026 manufacturer datasheets (Generac, Kohler, Briggs & Stratton, Cummins, Champion), NFPA 70 NEC Article 702, and NFPA 37 clearance standards.',
+  },
+];
+
+const itemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'StandbyKW Engineering & Standby Generator Sizing Guides (2026)',
+  numberOfItems: guides.length,
+  itemListElement: guides.map((g, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: g.title,
+    url: `${SITE.url}/guides/${g.slug}/`,
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title="Standby Generator Sizing Guides & Comparisons"
+  description="Engineering comparisons and NEC 702 sizing guides covering Generac 22kW vs. 26kW, Kohler 26RCA, 3,000 sq ft load math, NG/LP derating, and 5-ton AC soft starters."
+  jsonLd={[itemListLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-8 text-sm leading-relaxed" style="color:var(--body)">
+    <header class="space-y-2.5 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">NEC 702 Knowledge Base · 2026 Verified</p>
+      <h1 class="font-display text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Standby Generator Sizing Guides &amp; Head-to-Head Comparisons
+      </h1>
+      <p style="color:var(--muted)">
+        Every guide below uses real 2026 manufacturer spec sheets, NEC Article 702 optional standby load equations, and explicit dollar/kW/CFH trade-offs. Pair these walkthroughs with our{' '}
+        <a href="/" class="font-semibold underline" style="color:var(--accent)">Whole-House Standby kW Calculator</a> and{' '}
+        <a href="/chart/" class="font-semibold underline" style="color:var(--accent)">18-Model Specification Chart</a> before signing an installation contract.
+      </p>
+    </header>
+
+    <!-- 5 Core Guide Cards -->
+    <div class="grid gap-4">
+      {guides.map((g) => (
+        <article class="ui-card p-5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+            <span class="spec-badge rounded px-2 py-0.5 font-bold uppercase">{g.tag}</span>
+            <span style="color:var(--muted)">{g.readTime} · Updated 2026-12-23</span>
+          </div>
+          <h2 class="font-display text-lg font-bold" style="color:var(--ink)">
+            <a href={`/guides/${g.slug}/`} class="hover:underline">{g.title}</a>
+          </h2>
+          <p class="text-xs sm:text-sm" style="color:var(--muted)">{g.summary}</p>
+          <div class="pt-1">
+            <a href={`/guides/${g.slug}/`} class="font-mono text-xs font-bold underline" style="color:var(--accent)">
+              Read full technical breakdown →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Quick Pre-Install Verification Table -->
+    <section class="space-y-3 pt-2">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">5-Point Standby Generator Pre-Install Audit Checklist (2026)</h2>
+      <p style="color:var(--muted)">
+        Before finalizing a $10,000 to $18,000 turnkey standby generator installation, verify these five physical code and utility limits with your electrical and gas contractors:
+      </p>
+      <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Audit Item</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Code / Target Spec</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Common Failure Cost</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Calculator Check</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b" style="border-color:var(--border)">
+              <td class="px-3 py-2 font-semibold" style="color:var(--ink)">NFPA 37 Setbacks</td>
+              <td class="px-3 py-2 font-mono">18 in from wall · 5 ft from windows/doors</td>
+              <td class="px-3 py-2">Failed inspection &amp; pad relocation ($1,200+)</td>
+              <td class="px-3 py-2"><a href="/chart/" class="underline font-semibold" style="color:var(--accent)">Check Footprint</a></td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border)">
+              <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Gas Meter Capacity</td>
+              <td class="px-3 py-2 font-mono">400–425+ CFH for 22kW–26kW</td>
+              <td class="px-3 py-2">Unit stalls when furnace kicks on ($400–$1,500)</td>
+              <td class="px-3 py-2"><a href="/generator-fuel-consumption/" class="underline font-semibold" style="color:var(--accent)">Fuel Burn Calc</a></td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border)">
+              <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Central AC LRA</td>
+              <td class="px-3 py-2 font-mono">&lt;115 LRA or add soft starter (-46% kW)</td>
+              <td class="px-3 py-2">Oversizing to 30kW liquid-cooled (+$7,000)</td>
+              <td class="px-3 py-2"><a href="/ac-lra-surge-calculator/" class="underline font-semibold" style="color:var(--accent)">LRA Surge Calc</a></td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border)">
+              <td class="px-3 py-2 font-semibold" style="color:var(--ink)">NEC 702.4(B)(2) ATS</td>
+              <td class="px-3 py-2 font-mono">200A SE-ATS + SMM load shedding</td>
+              <td class="px-3 py-2">NEC inspection red tag on 200A service</td>
+              <td class="px-3 py-2"><a href="/transfer-switch-sizing/" class="underline font-semibold" style="color:var(--accent)">ATS Sizing Calc</a></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-semibold" style="color:var(--ink)">Propane Tank Sizing</td>
+              <td class="px-3 py-2 font-mono">500 gal min (400 usable @ 80% fill)</td>
+              <td class="px-3 py-2">Tank freezes / runs dry in 3 days at 0°F</td>
+              <td class="px-3 py-2"><a href="/generator-fuel-consumption/" class="underline font-semibold" style="color:var(--accent)">Tank Days Calc</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-xs space-y-1" style="color:var(--muted)">
+        <li>Run our <a href="/" class="underline font-semibold" style="color:var(--accent)">NEC 702 kW Calculator</a> and click <code>Copy Spec Summary</code> to request apples-to-apples bids from two local dealers.</li>
+        <li>Inspect our <a href="/editorial-policy/" class="underline font-semibold" style="color:var(--accent)">Editorial Policy</a> and <a href="/changelog/" class="underline font-semibold" style="color:var(--accent)">Changelog</a> for how every 2026 formula and spec sheet is verified.</li>
+        <li>Compare street prices directly on <a href="/api/go?p=generac-guardian-22kw-7043" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Generac 22kW (7043)</a> and <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Kohler 26RCA</a>.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3 pt-2" id="faq">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Guide Methodology FAQ</h2>
+      <div class="space-y-2.5">
+        {faqs.map((faq) => (
+          <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+            <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+            <p class="mt-2 text-xs sm:text-sm" style="color:var(--muted)">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </section>
+
+  <TopicClusterLinks
+    heading="Interactive StandbyKW Calculators"
+    pillar={{ title: 'Whole-House Standby kW Calculator', href: '/' }}
+    relatedTools={[
+      { title: '18-Model Standby Generator Spec Chart', href: '/chart/', desc: 'Filter all 18 models and download CSV/JSON datasets.' },
+      { title: 'Generator Fuel Consumption Calculator', href: '/generator-fuel-consumption/', desc: 'Calculate NG CFH, LP GPH, and 500-gallon tank runtime.' },
+      { title: 'AC LRA Surge & Soft-Starter Calculator', href: '/ac-lra-surge-calculator/', desc: 'Test locked-rotor motor surge and soft-starter kW savings.' },
+      { title: 'Transfer Switch & Load-Shedding Calculator', href: '/transfer-switch-sizing/', desc: 'Verify 100A/200A SE-ATS and NEC 702.4(B)(2) SMM modules.' },
+    ]}
+  />
+</BaseLayout>

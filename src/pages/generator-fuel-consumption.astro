@@ -1,0 +1,287 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { calculateFuelConsumption } from '../lib/sizing-engine';
+
+const defaultFuel = calculateFuelConsumption({ ratedKw: 22, loadPct: 50, fuel: 'lp', propaneTankGal: 500 });
+
+const fuelTiers = [10, 14, 18, 22, 24, 26, 30].map((kw) => ({
+  kw,
+  res50: calculateFuelConsumption({ ratedKw: kw, loadPct: 50, fuel: 'lp', propaneTankGal: 500 }),
+  res100: calculateFuelConsumption({ ratedKw: kw, loadPct: 100, fuel: 'lp', propaneTankGal: 500 }),
+}));
+
+const faqs = [
+  {
+    question: 'Why does a 500-gallon propane tank only hold 400 usable gallons for a generator?',
+    answer: 'Under NFPA 58 safety rules, aboveground and buried ASME propane tanks are filled to a maximum of 80% liquid volume to leave 20% vapor expansion space during temperature swings. Always multiply nominal tank size by 0.80 (200 gal on a 250-gal tank, 400 gal on a 500-gal tank, 800 gal on a 1,000-gal tank) when estimating outage days.',
+  },
+  {
+    question: 'How many CFH of natural gas does a 22kW or 26kW standby generator require?',
+    answer: 'At 50% load, a 22kW standby generator draws roughly 220–230 CFH and a 26kW unit draws 240–270 CFH. At 100% peak load, demand jumps to 330–400 CFH (330,000–400,000 BTU/hr). Because a standard 250 CFH utility meter starves the generator when your furnace or water heater fires simultaneously, most 22kW–26kW installs require a 400–425 CFH meter upgrade.',
+  },
+  {
+    question: 'What does it cost per 24 hours to run a whole-house standby generator during an outage?',
+    answer: 'At 50% average load on a 22kW unit (2.50 GPH propane or 228 CFH natural gas), 24 hours of runtime costs roughly $171/day on $2.85/gal propane or about $79/day on $1.45/therm utility natural gas. Turning off non-essential resistive loads like electric dryers drops average load closer to 30%–35% and stretches tank autonomy past 7 days.',
+  },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'StandbyKW Generator Fuel Consumption & Propane Tank Runtime Calculator',
+  description: 'Calculate standby generator Natural Gas CFH, Liquid Propane GPH at 25%–100% load, daily fuel cost, and 250/500/1000-gallon propane tank outage days.',
+  url: `${SITE.url}/generator-fuel-consumption/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Generator Fuel Consumption Calculator', item: `${SITE.url}/generator-fuel-consumption/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+
+<BaseLayout
+  title="Generator Fuel Consumption & Propane Tank Runtime Calculator"
+  description="Estimate standby generator Natural Gas CFH, Propane GPH at 50% and 100% load, 24-hour outage fuel cost, and 250/500/1000-gallon tank runtime days."
+  jsonLd={[appLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-8 space-y-6">
+    <div class="space-y-2 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Fuel Burn · CFH · GPH · 80% ASME Tank Fill</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Standby Generator Fuel Consumption &amp; Propane Tank Runtime Calculator
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">Quick Benchmark:</strong> A 22kW standby generator at <strong>50% load (11 kW)</strong> burns roughly <strong>2.49 GPH of propane</strong> (228 CFH natural gas), giving <strong>160 hours (6.7 days)</strong> of continuous runtime on a 500-gallon tank (400 usable gallons at 80% fill). Verify gas meter sizing before committing to 24kW–26kW classes.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-6 ui-card p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Generator Size (kW)</span>
+            <select id="fc-kw" class="w-full rounded border px-2.5 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="10">10 kW (Essential)</option>
+              <option value="14">14 kW (Compact)</option>
+              <option value="18">18 kW (Mid-Size)</option>
+              <option value="20">20 kW (Air-Cooled)</option>
+              <option value="22" selected>22 kW (Most Popular)</option>
+              <option value="24">24 kW (Air-Cooled)</option>
+              <option value="26">26 kW (Max Air-Cooled)</option>
+              <option value="30">30 kW (Liquid-Cooled)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">Fuel Type</span>
+            <select id="fc-fuel" class="w-full rounded border px-2.5 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="lp" selected>Liquid Propane (LP)</option>
+              <option value="ng">Natural Gas (NG)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between font-mono text-[11px]">
+            <span style="color:var(--muted)">Average Outage Load Factor</span>
+            <strong id="fc-load-lbl" style="color:var(--accent)">50% (11.0 kW avg)</strong>
+          </div>
+          <input id="fc-load" type="range" min="25" max="100" step="5" value="50" class="w-full accent-[#C2410C] cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">LP Tank (Gal)</span>
+            <select id="fc-tank" class="w-full rounded border px-2 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="250">250 gal (200 usable)</option>
+              <option value="500" selected>500 gal (400 usable)</option>
+              <option value="1000">1,000 gal (800 usable)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">LP $/gal</span>
+            <input id="fc-lp-price" type="number" min="1" max="8" step="0.1" value="2.85" class="w-full rounded border px-2.5 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">NG $/therm</span>
+            <input id="fc-ng-price" type="number" min="0.5" max="5" step="0.05" value="1.45" class="w-full rounded border px-2.5 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 ui-card p-5 space-y-4">
+        <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase" style="color:var(--accent)">Fuel Burn &amp; Autonomy</span>
+          <span id="fc-btu" class="slate-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold">{defaultFuel.btuPerHourSelected.toLocaleString()} BTU/hr</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded border p-3" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Propane Burn (LP)</div>
+            <div id="fc-gph" class="mt-0.5 font-display text-2xl font-extrabold tabular-nums" style="color:var(--ink)">{defaultFuel.lpGphSelected} GPH</div>
+            <div id="fc-gph-band" class="font-mono text-[10px]" style="color:var(--muted)">50%: {defaultFuel.lpGph50} · 100%: {defaultFuel.lpGph100} GPH</div>
+          </div>
+          <div class="rounded border p-3" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Natural Gas (NG)</div>
+            <div id="fc-cfh" class="mt-0.5 font-display text-2xl font-extrabold tabular-nums" style="color:var(--accent)">{defaultFuel.ngCfhSelected} CFH</div>
+            <div id="fc-cfh-band" class="font-mono text-[10px]" style="color:var(--muted)">50%: {defaultFuel.ngCfh50} · 100%: {defaultFuel.ngCfh100} CFH</div>
+          </div>
+          <div class="rounded border p-3" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Propane Tank Runtime</div>
+            <div id="fc-runtime" class="mt-0.5 font-mono text-base font-extrabold tabular-nums" style="color:var(--ink)">{defaultFuel.runtimeHours} hrs ({defaultFuel.runtimeDays} days)</div>
+            <div id="fc-usable" class="font-mono text-[10px]" style="color:var(--muted)">80% fill = {defaultFuel.usableTankGal} usable gal</div>
+          </div>
+          <div class="rounded border p-3" style="background:var(--surface-alt);border-color:var(--border)">
+            <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Estimated Fuel Cost</div>
+            <div id="fc-cost" class="mt-0.5 font-mono text-base font-extrabold tabular-nums" style="color:var(--ink)">${defaultFuel.dailyCostUsd.toFixed(0)} / 24 hrs</div>
+            <div id="fc-cost-hr" class="font-mono text-[10px]" style="color:var(--muted)">${defaultFuel.hourlyCostUsd.toFixed(2)} / hour</div>
+          </div>
+        </div>
+
+        <p id="fc-pipe" class="rounded border px-3 py-2 text-xs" style="background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, transparent);color:var(--ink)">
+          <strong>Gas Line &amp; Meter Note:</strong> {defaultFuel.minGasPipeNote}
+        </p>
+      </div>
+    </div>
+
+    <!-- Full 10kW-30kW Fuel Consumption & Tank Runtime Table -->
+    <section class="space-y-3 pt-2">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">10kW to 30kW Standby Generator Fuel Burn &amp; 500-Gallon Tank Table</h2>
+      <p class="text-sm" style="color:var(--muted)">
+        Compare half-load (50%) and full-load (100%) fuel flow across standard residential standby classes. All propane runtime figures assume a 500-gallon ASME tank filled to 80% capacity (400 usable gallons). Remember that sub-zero winter temperatures reduce propane vaporization rates; at 0°F, a 250-gallon tank may not vaporize fast enough to feed a 22kW–26kW generator at full load without a 500-gallon or twin-tank manifold.
+      </p>
+      <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Standby Class</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">NG @ 50%</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">NG @ 100%</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">LP @ 50%</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">LP @ 100%</th>
+              <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">500-Gal @ 50%</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {fuelTiers.map((row) => (
+              <tr class="border-b last:border-b-0" style="border-color:var(--border)">
+                <td class="px-3 py-2 font-bold" style="color:var(--ink)">{row.kw} kW</td>
+                <td class="px-3 py-2">{row.res50.ngCfh50} CFH</td>
+                <td class="px-3 py-2 font-bold" style="color:var(--accent)">{row.res100.ngCfh100} CFH</td>
+                <td class="px-3 py-2">{row.res50.lpGph50} GPH</td>
+                <td class="px-3 py-2">{row.res100.lpGph100} GPH</td>
+                <td class="px-3 py-2">{row.res50.runtimeHours} hrs ({row.res50.runtimeDays} d)</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 text-xs space-y-1" style="color:var(--muted)">
+        <li><strong style="color:var(--ink)">Gas Meter Check:</strong> Standard residential meters rated at 250 CFH cannot supply a 22kW–26kW generator (330–400 CFH at 100% load) plus a 100k BTU furnace simultaneously; request a 425+ CFH meter or 2 PSI elevated pressure service.</li>
+        <li><strong style="color:var(--ink)">Cold-Weather Vaporization:</strong> Below 10°F ambient, propane vaporization surface area inside a 250-gallon tank drops below 200,000 BTU/hr — install a 500-gallon minimum tank for 20kW–26kW standby units in northern climates.</li>
+        <li><strong style="color:var(--ink)">Popular High-Efficiency Models:</strong> Compare real half-load specs on <a href="/api/go?p=generac-guardian-24kw-7210" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Generac 24kW (203 CFH NG)</a>, <a href="/api/go?p=kohler-20rca" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Kohler 20RCA (2.30 GPH LP)</a>, <a href="/api/go?p=briggs-powerprotect-20kw" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Briggs 20kW (206 CFH NG)</a>, and <a href="/api/go?p=champion-22kw-standby" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Champion 22kW</a>.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3 pt-2" id="faq">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Fuel Consumption &amp; Tank Runtime FAQ</h2>
+      <div class="space-y-2.5 text-sm">
+        {faqs.map((faq) => (
+          <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+            <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+            <p class="mt-2" style="color:var(--muted)">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="Continue standby generator sizing"
+    pillar={{ title: 'Whole-House Standby kW Calculator', href: '/' }}
+    relatedTools={[
+      { title: '18-Model Standby Generator Spec Chart', href: '/chart/', desc: 'Compare 50%-load GPH and CFH specs across all 18 real models.' },
+      { title: 'AC LRA Surge & Soft-Starter Calculator', href: '/ac-lra-surge-calculator/', desc: 'Check if a soft starter lets you size down from 26kW to 20kW–22kW.' },
+      { title: 'Transfer Switch & Load-Shedding Calculator', href: '/transfer-switch-sizing/', desc: 'Size 100A vs. 200A ATS and NEC 702 load management.' },
+    ]}
+    relatedGuides={[
+      { title: 'Natural Gas vs. Propane Standby Generator Derating', href: '/guides/natural-gas-vs-propane-standby-generator-derating/', desc: 'Complete breakdown of NG derating, gas line sizing, and propane tank autonomy.' },
+      { title: 'Generac 22kW vs. 26kW Whole-House Generator', href: '/guides/generac-22kw-vs-26kw-whole-house-generator/', desc: 'Compare real fuel burn and meter requirements between 22kW and 26kW.' },
+    ]}
+  />
+
+  <script>
+    import { calculateFuelConsumption, type FuelSource } from '../lib/sizing-engine';
+
+    const $ = (id: string) => document.getElementById(id);
+    const kwEl = $('fc-kw') as HTMLSelectElement;
+    const fuelEl = $('fc-fuel') as HTMLSelectElement;
+    const loadEl = $('fc-load') as HTMLInputElement;
+    const tankEl = $('fc-tank') as HTMLSelectElement;
+    const lpPriceEl = $('fc-lp-price') as HTMLInputElement;
+    const ngPriceEl = $('fc-ng-price') as HTMLInputElement;
+
+    function recalc() {
+      const fuel: FuelSource = fuelEl.value === 'ng' ? 'ng' : 'lp';
+      const r = calculateFuelConsumption({
+        ratedKw: Number(kwEl.value) || 22,
+        loadPct: Number(loadEl.value) || 50,
+        fuel,
+        propaneTankGal: Number(tankEl.value) || 500,
+        lpPricePerGal: Number(lpPriceEl.value) || 2.85,
+        ngPricePerTherm: Number(ngPriceEl.value) || 1.45,
+      });
+      const set = (id: string, v: string) => { const el = $(id); if (el) el.textContent = v; };
+      set('fc-load-lbl', `${r.loadPct}% (${r.activeLoadKw} kW avg)`);
+      set('fc-btu', `${r.btuPerHourSelected.toLocaleString()} BTU/hr`);
+      set('fc-gph', `${r.lpGphSelected} GPH`);
+      set('fc-gph-band', `50%: ${r.lpGph50} · 100%: ${r.lpGph100} GPH`);
+      set('fc-cfh', `${r.ngCfhSelected} CFH`);
+      set('fc-cfh-band', `50%: ${r.ngCfh50} · 100%: ${r.ngCfh100} CFH`);
+      set('fc-runtime', `${r.runtimeHours} hrs (${r.runtimeDays} days)`);
+      set('fc-usable', `80% fill = ${r.usableTankGal} usable gal`);
+      set('fc-cost', `$${r.dailyCostUsd.toFixed(0)} / 24 hrs`);
+      set('fc-cost-hr', `$${r.hourlyCostUsd.toFixed(2)} / hour (${fuel.toUpperCase()})`);
+      const pipeEl = $('fc-pipe');
+      if (pipeEl) pipeEl.textContent = `Gas Line & Meter Note: ${r.minGasPipeNote}`;
+    }
+
+    try {
+      const sp = new URLSearchParams(location.search);
+      const qKw = Number(sp.get('kw'));
+      if (qKw >= 10) {
+        const opts = Array.from(kwEl.options).map((o) => Number(o.value));
+        const nearest = opts.find((v) => v >= qKw) || 30;
+        kwEl.value = String(nearest);
+      }
+      if (sp.get('fuel') === 'ng' || sp.get('fuel') === 'lp') fuelEl.value = sp.get('fuel')!;
+    } catch {}
+
+    [kwEl, fuelEl, loadEl, tankEl, lpPriceEl, ngPriceEl].forEach((el) => {
+      el?.addEventListener('input', recalc);
+      el?.addEventListener('change', recalc);
+    });
+    recalc();
+  </script>
+</BaseLayout>

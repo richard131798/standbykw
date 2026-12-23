@@ -1,0 +1,41 @@
+# StandbyKW
+
+> Browser-local Whole-House Standby Generator kW & NEC Article 702 Sizing Calculator with an 18-model standby specification dataset, 3 cluster calculators, 5 engineering guides, and DE/FR/JA hubs.
+
+## Core Calculators & Reference Dataset
+- [Whole-House Standby Generator kW Calculator](https://standbykw.com/): Interactive NEC Article 702 running load + Central AC LRA starting surge + soft-starter reduction + NG/LP & altitude derating calculator with 4 one-click presets, Top-3 matched standby models, Copy Spec Summary, and cross-tool URL pass-through
+- [18-Model Standby Generator Spec Chart & Dataset](https://standbykw.com/chart/): Interactive filterable comparison of 18 Generac Guardian, Kohler RCA/RCLA, Briggs & Stratton PowerProtect, Cummins QuietConnect, and Champion Home Standby generators (10kW–30kW) with CSV/JSON export and Dataset JSON-LD
+- [Generator Fuel Consumption & Propane Tank Runtime Calculator](https://standbykw.com/generator-fuel-consumption/): Natural Gas CFH and Liquid Propane GPH burn at 25%–100% load, 250/500/1000-gallon propane tank outage days (80% ASME fill rule), daily fuel costs, and gas meter/pipe sizing notes
+- [Central AC LRA Surge & Soft-Starter Calculator](https://standbykw.com/ac-lra-surge-calculator/): Convert outdoor condenser Locked Rotor Amps (LRA) at 240V into locked-rotor kVA, standard vs. soft-starter starting kW (0.65× vs 0.35×), and minimum generator tier drop
+- [Transfer Switch (ATS) & Load-Shedding Calculator](https://standbykw.com/transfer-switch-sizing/): Size 100A vs. 200A vs. Dual 200A (400A) Service-Entrance Automatic Transfer Switches, NEC Table 310.16 feeder wire AWG, and NEC 702.4(B)(2) Smart Load-Shedding Module counts
+
+## Standby Generator Comparisons & Sizing Guides
+- [Generac 22kW vs. 26kW Whole-House Generator](https://standbykw.com/guides/generac-22kw-vs-26kw-whole-house-generator/): Real Natural Gas kW (19.5kW vs 22.5kW), 100A vs 125A feeder wire step-up, gas meter CFH requirements, and $800 hardware spread
+- [Generac 26kW vs. Kohler 26RCA Comparison](https://standbykw.com/guides/generac-26kw-vs-kohler-26rca/): 22.5kW vs 24.0kW Natural Gas output, hydraulic valve lifters vs. 25-hour valve lash adjustment, PowerBoost motor starting, and dealer coverage trade-offs
+- [What Size Generator for a 3,000 Sq Ft House?](https://standbykw.com/guides/what-size-generator-for-3000-sq-ft-house/): Three worked NEC 702 load budgets across gas-heat single HVAC, dual HVAC, and all-electric heat pump homes
+- [Natural Gas vs. Propane Standby Generator Derating](https://standbykw.com/guides/natural-gas-vs-propane-standby-generator-derating/): Exact 5.6%–13.5% NG output drop, 500-gallon tank vaporization limits at 0°F, and 24-hour outage fuel cost comparison
+- [Whole-House Generator for a 5-Ton AC & Soft Starter](https://standbykw.com/guides/whole-house-generator-5-ton-ac-soft-starter/): Worked 134 LRA 5-ton surge math showing how a $350 soft starter trims starting demand by 9.6 kW
+- [All Standby Generator Guides & Pre-Install Checklist](https://standbykw.com/guides/): Complete guide index and 5-point NFPA 37 / NEC 702 pre-install audit table
+
+## International Hubs (kW · kVA · Gas Derating)
+- [German Notstromaggregat Rechner (DE)](https://standbykw.com/de/): Notstromaggregat kW, kVA & Anlaufstrom Rechner für Einfamilienhäuser
+- [French Calculateur Groupe Électrogène Maison (FR)](https://standbykw.com/fr/): Calculateur kW, kVA, démarrage moteur et déclassement gaz naturel / propane
+- [Japanese 家庭用非常用発電機 容量計算ツール (JA)](https://standbykw.com/ja/): LPガス・都市ガス非常用発電機 kW・kVA 選定計算ツール
+
+## Trust, Authorship & Transparency
+- [About StandbyKW](https://standbykw.com/about/): Scope, dated operational facts, NEC 702 standards, and contributors
+- [Authors & Technical Reviewers](https://standbykw.com/authors/): Graham Porter and Tessa Alvarez profiles and audit scope
+- [Editorial Policy](https://standbykw.com/editorial-policy/): Formula audit workflow, transparent AI disclosure, and commercial firewall
+- [How We Handle Your Data](https://standbykw.com/data-handling/): 100% browser-local execution and zero AI-training commitment
+- [Changelog](https://standbykw.com/changelog/): Dated releases, formula verifications, and spec updates
+- [Contact & Corrections](https://standbykw.com/contact/): Report formula bugs or spec-sheet discrepancies
+- [Privacy Policy](https://standbykw.com/privacy/): Full privacy, affiliate disclosure, and GDPR/CCPA rights terms
+- [Terms of Service](https://standbykw.com/terms/): Free utility terms, Amazon Associates disclosure, and disclaimers
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://standbykw.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP resources
+- [MCP Server Card](https://standbykw.com/mcp/server-card): Tool schemas and Streamable HTTP transport metadata
+- [Read-Only MCP Endpoint](https://standbykw.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`calculate_standby_generator_kw`, `calculate_generator_fuel_consumption`, `calculate_ac_lra_surge`, `calculate_transfer_switch_spec`)
+
+## Contact
+- Email: help@standbykw.com

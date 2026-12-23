@@ -1,0 +1,93 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+
+const faqs = [
+  {
+    question: 'How much does a soft starter reduce LRA on a 5-ton central AC?',
+    answer: 'On a typical 5-ton single-stage scroll compressor rated at 134 LRA (32.2 kVA locked rotor at 240V), an electronic soft starter such as Micro-Air EasyStart or Hyper Sure-Start reduces peak inrush current by roughly 60% to 70% (down to ~45–50A peak), cutting effective generator starting kW from 20.9 kW down to 11.3 kW.',
+  },
+  {
+    question: 'Can a 22kW Generac or 20kW Kohler start a 5-ton AC with a soft starter?',
+    answer: 'Yes. Once a soft starter trims the 5-ton compressor’s effective start surge to ~11.3 kW, a 20kW–22kW air-cooled unit running 5–6 kW of household base loads sees ~17 kW total starting peak — comfortably inside the 18.0–19.5 kW Natural Gas rating of a Kohler 20RCA or Generac 22kW.',
+  },
+  {
+    question: 'Will installing an aftermarket soft starter void my central AC warranty?',
+    answer: 'Check your condenser manufacturer’s bulletin, and always have a licensed HVAC technician install a UL-recognized soft starter with proper start-delay protection. Most modern soft starters (Micro-Air, Hyper Engineering) include built-in short-cycle and low-voltage protection that actually reduces mechanical stress on scroll bearings during utility brownouts.',
+  },
+];
+---
+
+<GuideArticleLayout
+  title="Whole-House Generator for a 5-Ton AC & Soft Starter (2026)"
+  description="Worked 240V locked-rotor (134 LRA) math showing how a $350 soft starter drops 5-ton AC starting load from 20.9 kW to 11.3 kW and saves thousands on generator size."
+  eyebrow="HVAC Surge Engineering · 5-Ton Central AC"
+  summaryHeading="5-Ton AC Sizing Verdict"
+  answerFirst="Without a soft starter, a single-stage 5-ton central AC (134 LRA) pulls 32.2 kVA locked-rotor inrush (20.9 kW effective generator start load), forcing a 26kW to 30kW standby generator once household loads are running. Installing a $350–$420 electronic soft starter cuts effective starting demand by 9.6 kW (down to 11.3 kW), letting a 22kW or 24kW air-cooled standby unit ($5,899–$6,899) start a 5-ton AC cleanly with zero breaker trips."
+  authorSlug="graham-porter"
+  reviewerSlug="tessa-alvarez"
+  faqs={faqs}
+  faqHeading="5-Ton AC & Soft Starter Generator FAQ"
+  relatedGuides={[
+    { title: 'What Size Generator for a 3,000 Sq Ft House?', href: '/guides/what-size-generator-for-3000-sq-ft-house/', desc: 'Full NEC 702 whole-house budgets combining 5-ton HVAC with other 240V loads.' },
+    { title: 'Generac 26kW vs. Kohler 26RCA Showdown', href: '/guides/generac-26kw-vs-kohler-26rca/', desc: 'Compare PowerBoost vs. G-Force motor starting at 26kW.' },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Worked 134 LRA Math: Standard Start vs. Soft Starter</h2>
+    <p>
+      A 5-ton central AC only consumes <strong>5.6 kW</strong> (23–27 RLA) once the compressor is spinning. The real generator killer is the locked-rotor current draw during the first 800 milliseconds of startup. Here is the exact math on Natural Gas with 6.0 kW of continuous house load (lights, two fridges, electronics, air handler) already running:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="background:var(--surface);border-color:var(--border)">
+      <table class="w-full text-left text-xs">
+        <thead>
+          <tr class="border-b font-mono" style="background:var(--surface-alt);border-color:var(--border)">
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Starting Configuration</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Peak Inrush Amps</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Effective AC Start</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--ink)">Total Peak w/ 6kW Base</th>
+            <th class="px-3 py-2.5 font-bold" style="color:var(--accent)">Min NG Standby Class</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono">
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">Standard Single-Stage 5-Ton (No Soft Start)</td>
+            <td class="px-3 py-2">134 LRA (32.2 kVA)</td>
+            <td class="px-3 py-2">20.9 kW (0.65×)</td>
+            <td class="px-3 py-2">26.9 kW</td>
+            <td class="px-3 py-2 font-bold">30kW Liquid-Cooled ($13,500+)</td>
+          </tr>
+          <tr class="border-b" style="border-color:var(--border)">
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">5-Ton + Cheap Hard-Start Capacitor</td>
+            <td class="px-3 py-2">~115–125 A</td>
+            <td class="px-3 py-2">~18.5 kW</td>
+            <td class="px-3 py-2">~24.5 kW</td>
+            <td class="px-3 py-2">26kW NG Max (Marginal)</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-2 font-sans font-semibold" style="color:var(--ink)">5-Ton + Electronic Soft Starter ($350)</td>
+            <td class="px-3 py-2">~47 A (~35% LRA)</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">11.3 kW (0.35×)</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">17.3 kW</td>
+            <td class="px-3 py-2 font-bold" style="color:var(--accent)">20kW–22kW Air-Cooled ($5,899)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Soft Starter ROI: $350 Component vs. $7,000 Generator Jump</h2>
+    <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">LRA_kVA           = 134 A × 240 V / 1,000 = 32.16 kVA
+Standard_Start_kW = 32.16 × 0.65          = 20.90 kW
+SoftStart_kW      = 32.16 × 0.35          = 11.26 kW
+Surge_Saved       = 20.90 - 11.26         = 9.64 kW saved (~46% start kW reduction)</pre>
+    <p>
+      Spending $350 on an active soft starter plus $150–$250 for HVAC technician installation buys nearly 10 kW of virtual starting headroom. It also eliminates annoying LED light flicker across the house every time the compressor cycles on utility power or generator power.
+    </p>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong style="color:var(--ink)">Check Your Exact Nameplate First:</strong> Newer two-stage or variable-speed 5-ton units sometimes list only 90–105 LRA (or under 25A on true inverters). Plug your exact condenser LRA into our <a href="/ac-lra-surge-calculator/" class="font-semibold underline" style="color:var(--accent)">AC LRA Surge Calculator</a> before buying hardware.</li>
+      <li><strong style="color:var(--ink)">Best Air-Cooled Matches for 5-Ton Homes:</strong> Pair a soft-started 5-ton AC with the <a href="/api/go?p=generac-guardian-22kw-7043" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Generac 22kW (7043)</a>, <a href="/api/go?p=generac-guardian-26kw-7291" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Generac 26kW (7291)</a>, or <a href="/api/go?p=kohler-26rca" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Kohler 26RCA (24kW NG)</a> — or step up to the <a href="/api/go?p=kohler-30rcla" target="_blank" rel="sponsored nofollow noopener" class="font-semibold underline" style="color:var(--accent)">Kohler 30RCLA</a> if you run two 5-ton units simultaneously without load shedding.</li>
+      <li><strong style="color:var(--ink)">Wire HVAC Lockout Delay:</strong> Set your 200A transfer switch HVAC control relay to delay AC restart by 5 minutes after outage transfer so the generator stabilizes frequency before starting the compressor.</li>
+    </ul>
+  </section>
+</GuideArticleLayout>

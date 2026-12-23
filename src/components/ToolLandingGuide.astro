@@ -1,0 +1,266 @@
+---
+import { SITE } from '../config/site';
+
+export interface GuideStep {
+  title: string;
+  detail: string;
+}
+
+export interface WorkedExample {
+  scenario: string;
+  inputs: { label: string; value: string }[];
+  outputs: { label: string; value: string }[];
+  note?: string;
+}
+
+export interface MethodologyBlock {
+  summary: string;
+  formula?: string;
+  sources?: { label: string; url: string }[];
+}
+
+export interface ConceptBlock {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ToolLandingHeadings {
+  directAnswer?: string;
+  howToUse?: string;
+  workedExample?: string;
+  formula?: string;
+  limitations?: string;
+  privacy?: string;
+  changelog?: string;
+  faq?: string;
+}
+
+interface Props {
+  toolName?: string;
+  authorSlug?: string;
+  reviewerSlug?: string;
+  lastTested?: string;
+  answerSummary?: string;
+  steps?: GuideStep[];
+  workedExample?: WorkedExample;
+  methodology?: MethodologyBlock;
+  limitations?: string[];
+  concept?: ConceptBlock;
+  dataSummary?: string;
+  behindTheScenes?: string;
+  faqs?: FaqItem[];
+  headings?: ToolLandingHeadings;
+}
+
+const defaultLastTested = String((SITE as any).lastUpdated || `${SITE.year}-12-23`);
+const defaultDataSummary = String(
+  (SITE as any).dataHandling?.oneLineSummary ||
+    'Runs 100% locally in your browser. Home load schedules, AC LRA values, and panel ratings never leave your device.'
+);
+
+const {
+  toolName = SITE.name,
+  authorSlug,
+  reviewerSlug,
+  lastTested = defaultLastTested,
+  answerSummary = `${SITE.name} calculates NEC Article 702 standby generator kW, Central AC LRA starting surge, natural gas vs. propane derating, and transfer switch ampacity locally in your browser as of ${defaultLastTested}.`,
+  steps = [],
+  workedExample,
+  methodology,
+  limitations = [],
+  concept,
+  dataSummary = defaultDataSummary,
+  behindTheScenes,
+  faqs = [],
+  headings = {},
+} = Astro.props;
+
+const h = {
+  directAnswer: headings.directAnswer || 'NEC 702 Whole-House Sizing Rule',
+  howToUse: headings.howToUse || 'Step-by-Step Load & Surge Sizing Workflow',
+  workedExample: headings.workedExample || 'Worked 2,500 sq ft Home + 3.5-Ton AC Walkthrough',
+  formula: headings.formula || 'NEC 702 Load, LRA Starting & Fuel Derating Equations',
+  limitations: headings.limitations || 'When an Air-Cooled 26kW Generator Is Not Enough',
+  privacy: headings.privacy || 'Browser-Local Load Calculation Privacy',
+  changelog: headings.changelog || '16-Case Formula Verification & Spec Log',
+  faq: headings.faq || 'Standby Generator Sizing FAQ',
+};
+
+const authors = Array.isArray((SITE as any).authors) ? (SITE as any).authors : [];
+const author = authors.find((a: any) => a.slug === authorSlug) || authors.find((a: any) => !a.isReviewer) || authors[0];
+const reviewer = authors.find((a: any) => a.slug === reviewerSlug) || authors.find((a: any) => a.isReviewer) || author;
+---
+
+<div class="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-10 text-sm leading-relaxed" style="color:var(--body)" data-track-sec="tool-landing-guide">
+  <!-- 0. Byline & Trust Bar -->
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border px-4 py-3 text-xs" style="background:var(--surface);border-color:var(--border);color:var(--muted)">
+    {author && (
+      <span>
+        Written by <a href={`/authors/${author.slug}/`} class="font-semibold underline" style="color:var(--ink)">{author.name}</a>
+      </span>
+    )}
+    {reviewer && (
+      <span>
+        · Reviewed by <a href={`/authors/${reviewer.slug}/`} class="font-semibold underline" style="color:var(--ink)">{reviewer.name}</a>
+      </span>
+    )}
+    <span>· Last verified <time datetime={lastTested} class="font-mono font-semibold" style="color:var(--ink)">{lastTested}</time></span>
+    <span>· <a href="/editorial-policy/" class="underline" style="color:var(--accent)">Editorial Policy</a></span>
+    <span>· <a href="/data-handling/" class="underline" style="color:var(--accent)">Data Handling</a></span>
+  </div>
+
+  <!-- 1. Answer-First Direct Summary -->
+  <section class="rounded-lg border p-5 space-y-2" style="background:var(--surface-alt);border-color:var(--border)" data-track-sec="answer-first">
+    <h2 class="font-display text-base font-bold" style="color:var(--ink)">{h.directAnswer}</h2>
+    <p style="color:var(--ink)">{answerSummary}</p>
+  </section>
+
+  <!-- 2. Workflow Steps -->
+  {steps.length > 0 && (
+    <section class="space-y-3" id="sizing-workflow" data-track-sec="how-to-use">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{h.howToUse}</h2>
+      <ol class="space-y-2.5 list-decimal pl-5">
+        {steps.map((step) => (
+          <li>
+            <strong style="color:var(--ink)">{step.title}:</strong> {step.detail}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <!-- 3. Worked Example (Real Input -> Real Output) -->
+  {workedExample && (
+    <section class="space-y-4" id="worked-example" data-track-sec="worked-example">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{h.workedExample}</h2>
+      <p>{workedExample.scenario}</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-lg border p-4 space-y-2" style="background:var(--surface);border-color:var(--border)">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Site Load Inputs</h3>
+          <dl class="space-y-1.5 text-xs sm:text-sm">
+            {workedExample.inputs.map((row) => (
+              <div class="flex justify-between gap-3 border-b pb-1 last:border-b-0" style="border-color:var(--border)">
+                <dt style="color:var(--muted)">{row.label}</dt>
+                <dd class="font-mono font-semibold text-right" style="color:var(--ink)">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div class="rounded-lg border p-4 space-y-2" style="background:var(--surface);border-color:var(--border)">
+          <h3 class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Calculated Standby Spec</h3>
+          <dl class="space-y-1.5 text-xs sm:text-sm">
+            {workedExample.outputs.map((row) => (
+              <div class="flex justify-between gap-3 border-b pb-1 last:border-b-0" style="border-color:var(--border)">
+                <dt style="color:var(--muted)">{row.label}</dt>
+                <dd class="font-mono font-semibold text-right" style="color:var(--ink)">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      {workedExample.note && <p class="text-xs" style="color:var(--muted)">{workedExample.note}</p>}
+    </section>
+  )}
+
+  <!-- 4. Formula & Primary Standards -->
+  {methodology && (
+    <section class="space-y-3" id="nec-702-methodology" data-track-sec="methodology">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{h.formula}</h2>
+      <p>{methodology.summary}</p>
+      {methodology.formula && (
+        <pre class="overflow-x-auto rounded-lg border p-3.5 font-mono text-xs leading-relaxed" style="background:var(--surface);border-color:var(--border);color:var(--ink)">{methodology.formula}</pre>
+      )}
+      {Array.isArray(methodology.sources) && methodology.sources.length > 0 && (
+        <ul class="list-disc pl-5 space-y-1 text-xs" style="color:var(--muted)">
+          {methodology.sources.map((src) => (
+            <li>
+              Primary reference:{' '}
+              <a href={src.url} target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color:var(--accent)">
+                {src.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
+
+  <!-- 5. Limitations / When Air-Cooled Won't Fit -->
+  {limitations.length > 0 && (
+    <section class="rounded-lg border p-5 space-y-3" style="background:var(--surface);border-color:var(--border)" id="limitations" data-track-sec="limitations">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{h.limitations}</h2>
+      <ul class="list-disc pl-5 space-y-1.5">
+        {limitations.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- 6. Concept Deep Dive -->
+  {concept && (
+    <section class="space-y-3" id="concept" data-track-sec="concept">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{concept.heading}</h2>
+      {concept.paragraphs.map((para) => (
+        <p>{para}</p>
+      ))}
+    </section>
+  )}
+
+  <!-- 7. Data & Privacy -->
+  <section class="space-y-2" id="data-privacy" data-track-sec="data-privacy">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{h.privacy}</h2>
+    <p>{dataSummary}</p>
+    <p class="text-xs" style="color:var(--muted)">
+      Review the full specification on{' '}
+      <a href="/data-handling/" class="font-semibold underline" style="color:var(--accent)">How We Handle Your Data</a> and our{' '}
+      <a href="/privacy/" class="font-semibold underline" style="color:var(--accent)">Privacy Policy</a>.
+    </p>
+  </section>
+
+  <!-- 8. Verification & Changelog -->
+  <section class="space-y-2" id="verification-log" data-track-sec="behind-the-scenes">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{h.changelog}</h2>
+    <p>
+      {behindTheScenes ||
+        `${toolName} runs a 16-case automated NEC 702, AC LRA, NG/LP derating, and fuel-burn verification suite before every build. Reader-reported spec revisions are logged with dates.`}
+    </p>
+    <p class="text-xs" style="color:var(--muted)">
+      Inspect dated builds in our{' '}
+      <a href="/changelog/" class="font-semibold underline" style="color:var(--accent)">Changelog</a> or report a spec-sheet update via{' '}
+      <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact</a>.
+    </p>
+  </section>
+
+  <!-- 9. Expanded FAQ (open by default for crawlability & AI citation) -->
+  {faqs.length > 0 && (
+    <section class="space-y-4" id="faq" data-track-sec="faq">
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((f) => ({
+            '@type': 'Question',
+            name: f.question,
+            acceptedAnswer: { '@type': 'Answer', text: f.answer },
+          })),
+        }).replace(/</g, '\\u003c')}
+      />
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">{h.faq}</h2>
+      <div class="space-y-3">
+        {faqs.map((faq) => (
+          <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+            <summary class="cursor-pointer font-semibold" style="color:var(--ink)">{faq.question}</summary>
+            <p class="mt-2" style="color:var(--muted)">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )}
+</div>

@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import { SITE } from '../../config/site';
+
+const hreflangLinks = [
+  { lang: 'en', href: `${SITE.url}/` },
+  { lang: 'de', href: `${SITE.url}/de/` },
+  { lang: 'fr', href: `${SITE.url}/fr/` },
+  { lang: 'ja', href: `${SITE.url}/ja/` },
+  { lang: 'x-default', href: `${SITE.url}/` },
+];
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'StandbyKW 家庭用非常用発電機 kW・kVA 選定計算ツール',
+  description: '住宅用LPガス・都市ガス非常用発電機の必要出力（kW・kVA）、エアコンや井戸ポンプの起動突入電流、標高低下、LPガスボンベ稼働時間をブラウザで即座に計算します。',
+  url: `${SITE.url}/ja/`,
+  inLanguage: 'ja',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'JPY' },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '非常用発電機 kW 計算ツール (JA)', item: `${SITE.url}/ja/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: '戸建て住宅の停電対策に必要な非常用発電機の容量は何kWですか？',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: '冷蔵庫・照明・通信機器・給湯器などの重要回路のみであれば 10〜14 kW、全館バックアップ（複数台のエアコン・IH調理器・エコキュート含む）の場合は 18〜26 kW（自動切替盤 ATS 付き）が標準的な目安です。',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: '都市ガス（天然ガス）とLPガスで発電機の定格出力が変わるのはなぜですか？',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'LPガスは都市ガス（天然ガス）よりも体積あたりの発熱量が高いため、同じ空冷エンジンでも都市ガス運転時は定格出力が約 8%〜13.5% 低下します。選定時は必ず使用ガス種別の実出力（kW）で確認してください。',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="家庭用非常用発電機 kW・kVA 容量計算ツール"
+  description="LPガス・都市ガス非常用発電機の必要出力（kW・kVA）、エアコン起動電流（LRA）、ソフトスターター削減量、自動切替盤（ATS）仕様をブラウザで無料計算。"
+  lang="ja"
+  canonical={`${SITE.url}/ja/`}
+  hreflangLinks={hreflangLinks}
+  jsonLd={[appLd, breadcrumbLd, faqLd]}
+>
+  <section class="mx-auto max-w-5xl px-4 sm:px-6 pt-7 pb-8 space-y-6" data-track-sec="ja-calculator">
+    <div class="space-y-1.5 border-b pb-4" style="border-color:var(--border)">
+      <p class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">家庭用バックアップ発電 · kW · kVA · LPガス / 都市ガス</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">家庭用非常用発電機 kW・kVA 容量計算ツール</h1>
+      <p class="text-xs sm:text-sm max-w-3xl" style="color:var(--muted)">
+        <strong style="color:var(--ink)">選定の結論：</strong> 住宅用バックアップ発電機は<strong>連続稼働負荷（kW）＋最大モーター機器の起動サージ</strong>で決まります。都市ガス使用時はLPガス定格から約 <strong>8〜13.5% の出力低下</strong>が発生するため、実出力ベースでの余裕設計が不可欠です。
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 ui-card p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">連続稼働負荷 (kW)</span>
+            <input id="ja-run" type="number" min="2" max="35" step="0.5" value="8.0" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">最大モーター機器・エアコン (kW)</span>
+            <input id="ja-motor" type="number" min="0" max="15" step="0.5" value="3.5" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">燃料種別</span>
+            <select id="ja-fuel" class="w-full rounded border px-2.5 py-2 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              <option value="lp" selected>LPガス / プロパン (100%)</option>
+              <option value="ng">都市ガス / 天然ガス (-11%)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="font-mono text-[10px] font-bold uppercase" style="color:var(--muted)">設置標高 (m)</span>
+            <input id="ja-alt" type="number" min="0" max="2500" step="100" value="100" class="w-full rounded border px-3 py-2 font-mono font-bold tabular-nums" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)" />
+          </label>
+        </div>
+
+        <label class="flex items-center gap-2 rounded border px-3 py-2 cursor-pointer" style="background:var(--surface-alt);border-color:var(--border)">
+          <input id="ja-soft" type="checkbox" checked class="h-4 w-4 accent-[#C2410C]" />
+          <span class="font-semibold" style="color:var(--ink)">インバーター空調 / ソフトスターターあり（起動倍率 1.5×）</span>
+        </label>
+      </div>
+
+      <div class="lg:col-span-5 ui-card p-5 space-y-4">
+        <div class="flex items-center justify-between border-b pb-2.5" style="border-color:var(--border)">
+          <span class="font-mono text-[11px] font-bold uppercase" style="color:var(--accent)">推奨発電機クラス</span>
+          <span id="ja-kva-badge" class="spec-badge rounded px-2 py-0.5 font-mono text-[10px] font-bold">15.0 kVA</span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span id="ja-kw" class="font-display text-4xl font-extrabold tabular-nums" style="color:var(--ink)">11.6</span>
+            <span class="font-mono text-lg font-bold" style="color:var(--accent)">kW</span>
+          </div>
+          <p id="ja-class" class="mt-1 font-mono text-xs" style="color:var(--muted)">推奨モデル帯: 14 kW クラス（空冷・ATS付）</p>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1 text-xs">
+          <a href="/chart/" class="ui-btn-primary px-3 py-1.5 font-mono font-bold">18機種データ比較 →</a>
+          <a href="/api/go?p=generac-guardian-14kw-7225" target="_blank" rel="sponsored nofollow noopener" class="rounded border px-3 py-1.5 font-mono font-bold" style="background:var(--surface-alt);border-color:var(--border);color:var(--accent)">Generac 14kW ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <MicroFeedbackBar />
+  </section>
+
+  <TopicClusterLinks
+    heading="詳細計算ツール・18機種スペック表 (English)"
+    pillar={{ title: 'Whole-House Standby kW Calculator', href: '/' }}
+    relatedTools={[
+      { title: '18-Model Standby Generator Dataset (CSV/JSON)', href: '/chart/', desc: 'Generac, Kohler, Briggs & Stratton, Cummins & Champion.' },
+      { title: 'Generator Fuel Consumption Calculator', href: '/generator-fuel-consumption/', desc: 'LP GPH / NG CFH & tank runtime hours.' },
+    ]}
+  />
+
+  <script>
+    const runEl = document.getElementById('ja-run') as HTMLInputElement;
+    const motEl = document.getElementById('ja-motor') as HTMLInputElement;
+    const fuelEl = document.getElementById('ja-fuel') as HTMLSelectElement;
+    const altEl = document.getElementById('ja-alt') as HTMLInputElement;
+    const softEl = document.getElementById('ja-soft') as HTMLInputElement;
+
+    function calcJa() {
+      const runKw = Number(runEl?.value) || 8.0;
+      const motKw = Number(motEl?.value) || 3.5;
+      const mult = softEl?.checked ? 1.5 : 3.0;
+      const peakKw = runKw + Math.max(0, motKw * (mult - 1));
+      const altM = Math.max(0, Number(altEl?.value) || 0);
+      const altFactor = Math.max(0.7, 1 - (altM / 305) * 0.035);
+      const fuelFactor = fuelEl?.value === 'ng' ? 0.89 : 1.0;
+      const reqKw = Math.round((Math.max(runKw * 1.2, peakKw) / (altFactor * fuelFactor)) * 10) / 10;
+      const kva = Math.round((reqKw / 0.8) * 10) / 10;
+      const tiers = [10, 14, 18, 20, 22, 24, 26, 30, 38];
+      const tier = tiers.find((t) => t >= reqKw) || 38;
+      const set = (id: string, v: string) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('ja-kw', reqKw.toFixed(1));
+      set('ja-kva-badge', `${kva.toFixed(1)} kVA`);
+      set('ja-class', `推奨モデル帯: ${tier} kW クラス（${tier > 26 ? '水冷' : '空冷'}・ATS対応）`);
+    }
+    [runEl, motEl, fuelEl, altEl, softEl].forEach((e) => { e?.addEventListener('input', calcJa); e?.addEventListener('change', calcJa); });
+    calcJa();
+  </script>
+</BaseLayout>
